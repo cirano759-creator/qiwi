@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>QIWI КАССА И ОБСЛУЖИВАНИЕ ТЕРМИНАЛА №9482011</title>
+<title>QIWI КАССА И ОБСЛУЖИВАНИЕ ТЕРМИНАЛА</title>
 <style>
   *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif;user-select:none}
   html,body{margin:0;padding:0;width:100%;height:100%;background:#0f172a;color:#f8fafc;overflow:hidden}
@@ -14,6 +14,8 @@
   .status-pill{padding:7px 16px;border-radius:20px;font-weight:800;font-size:13px}
   .st-online{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid #22c55e}
   .st-offline{background:rgba(220,38,38,.2);color:#f87171;border:1px solid #ef4444}
+  .room-btn{background:#334155;color:#fbbf24;border:2px solid #fb923c;border-radius:12px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer}
+  .room-btn:hover{background:#475569}
   .main-grid{flex:1;display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px 28px;overflow:hidden}
   .panel{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
   .panel-title{font-size:15px;font-weight:800;color:#fb923c;text-transform:uppercase;border-bottom:1px solid #334155;padding-bottom:8px}
@@ -33,20 +35,20 @@
   .log-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #1e293b;font-size:14px}
   .badge-in{background:rgba(34,197,94,.18);color:#4ade80;padding:3px 10px;border-radius:8px;font-weight:800}
   .badge-out{background:rgba(249,115,22,.18);color:#fb923c;padding:3px 10px;border-radius:8px;font-weight:800}
-      @media print {
-    @page { size: A4 portrait; margin: 12mm; }
-    html, body { width: 100% !important; height: auto !important; background: #fff !important; }
+  /* Модальное окно входа в комнату */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:99999;display:none;align-items:center;justify-content:center}
+  .modal-card{background:#1e293b;border:2px solid #ff8c00;border-radius:20px;padding:28px;width:400px;max-width:92%;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  @media print {
+    @page { size: A4 portrait; margin: 15mm; }
     body * { visibility: hidden !important; }
-    #rcp-text, #rcp-text *, #k-print-area, #k-print-area * { visibility: visible !important; }
-    #rcp-text, #k-print-area {
+    #k-print-area, #k-print-area * { visibility: visible !important; }
+    #k-print-area {
       display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
-      width: 100% !important; height: auto !important; min-height: 92vh !important;
-      padding: 40px !important; border: 4px dashed #000 !important; border-radius: 16px !important;
-      font-family: 'Courier New', monospace !important; font-size: 26px !important;
-      line-height: 1.9 !important; background: #fff !important; color: #000 !important;
-      box-sizing: border-box !important; overflow: hidden !important;
+      width: 100% !important; min-height: 92vh !important; padding: 36px !important;
+      border: 3px dashed #000 !important; border-radius: 12px !important;
+      font-family: 'Courier New', monospace !important; font-size: 24px !important; line-height: 1.8 !important;
+      background: #fff !important; color: #000 !important;
     }
-    #rcp-text div, #k-print-area div { font-size: 32px !important; margin: 14px 0 !important; }
   }
 </style>
 </head>
@@ -57,44 +59,32 @@
       <div class="q-dot"></div>
       <div>
         <div style="font-size:18px;font-weight:900">QIWI КАССА И ОБСЛУЖИВАНИЕ</div>
-        <div style="font-size:12px;color:#94a3b8">Пульт оператора • Терминал № 9482011</div>
+        <div style="font-size:12px;color:#94a3b8" id="k-sub-title">Пульт оператора • Не подключено к комнате</div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:16px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="room-btn" id="k-room-btn" onclick="openRoomModal()">🔑 Выбрать комнату</button>
       <div style="font-size:18px;font-weight:800;color:#cbd5e1" id="k-clock">19:00</div>
       <div class="status-pill st-online" id="k-status-pill">● ТЕРМИНАЛ В СЕТИ</div>
     </div>
   </div>
-
   <div class="main-grid">
-    <!-- Левая панель управления и статистики -->
     <div class="panel">
       <div class="panel-title">Состояние и касса</div>
-      <div class="stat-card">
-        <div class="stat-lbl">НАЛИЧНЫХ В КУПЮРОПРИЁМНИКЕ</div>
-        <div class="stat-val" style="color:#4ade80"><span id="k-cash">0</span> ₽</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-lbl">ОБЩИЙ ОБОРОТ ЗА СМЕНУ</div>
-        <div class="stat-val" style="color:#38bdf8"><span id="k-total">0</span> ₽</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-lbl">ПРОВЕДЕНО ОПЕРАЦИЙ</div>
-        <div class="stat-val"><span id="k-tx">0</span> шт.</div>
-      </div>
-
+      <div class="stat-card"><div class="stat-lbl">НАЛИЧНЫХ В КУПЮРОПРИЁМНИКЕ</div><div class="stat-val" style="color:#4ade80"><span id="k-cash">0</span> ₽</div></div>
+      <div class="stat-card"><div class="stat-lbl">ОБЩИЙ ОБОРОТ ЗА СМЕНУ</div><div class="stat-val" style="color:#38bdf8"><span id="k-total">0</span> ₽</div></div>
+      <div class="stat-card"><div class="stat-lbl">ПРОВЕДЕНО ОПЕРАЦИЙ</div><div class="stat-val"><span id="k-tx">0</span> шт.</div></div>
       <div class="panel-title">Управление автоматом</div>
       <button class="ctrl-btn btn-red" id="k-toggle-btn" onclick="toggleTerminal()">Отключить терминал (Тех. работы)</button>
       <button class="ctrl-btn btn-green" onclick="collectCash()">Провести инкассацию (Забрать нал)</button>
-      <button class="ctrl-btn btn-blue" onclick="printZReport()">🖨 Печать Z-отчёта (Смена)</button><button class="ctrl-btn btn-orange" onclick="resetShift()">Закрыть смену (Сброс счётчиков)</button>
+      <button class="ctrl-btn btn-blue" onclick="printZReport()">🖨 Печать Z-отчёта (Смена)</button>
+      <button class="ctrl-btn btn-orange" onclick="resetShift()">Закрыть смену (Сброс счётчиков)</button>
     </div>
-
-    <!-- Правая панель: пополнение кошелька через кассира и журнал -->
     <div class="panel">
       <div class="panel-title">Касса приёма платежей на VISA QIWI Wallet</div>
       <div style="background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;justify-content:space-between;font-size:14px">
-          <span style="color:#94a3b8">Активный кошелёк в терминале: <b style="color:#fff" id="k-wallet-info">+7 (900) 555-35-35</b></span>
+          <span style="color:#94a3b8">Активный кошелёк: <b style="color:#fff" id="k-wallet-info">+7 (900) 555-35-35</b></span>
           <span style="color:#94a3b8">Баланс: <b style="color:#fbbf24;font-size:16px" id="k-wallet-bal">500 ₽</b></span>
         </div>
         <div class="kassa-box">
@@ -102,44 +92,138 @@
           <button class="ctrl-btn btn-blue" style="padding:0 24px" onclick="kassaTopup()">+ ЗАЧИСЛИТЬ НА КОШЕЛЁК</button>
         </div>
       </div>
-
       <div class="panel-title">Журнал операций в реальном времени</div>
       <div class="log-table" id="k-log-list"></div>
     </div>
   </div>
 </div>
-<script>
-  const STORAGE_KEY = 'qiwi_pos_v2011_full';
 
-  function getState() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+<!-- Встроенное окно входа в комнату и создания/проверки пароля -->
+<div class="modal-bg" id="room-modal">
+  <div class="modal-card">
+    <div style="font-size:18px;font-weight:900;color:#fb923c">🔑 Вход в комнату терминала</div>
+    <div style="font-size:13px;color:#cbd5e1;line-height:1.4">Введите код комнаты (тот же, что на телефоне). Если комната новая — ваш пароль закрепится за ней в облаке.</div>
+    <input type="text" class="kassa-inp" id="m-room-code" placeholder="Код комнаты (например, 7777)">
+    <input type="password" class="kassa-inp" id="m-room-pass" placeholder="Пароль кассира">
+    <div id="m-room-err" style="color:#f87171;font-size:13px;font-weight:700;display:none"></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="ctrl-btn btn-green" style="flex:1" onclick="submitRoomModal()">ПОДКЛЮЧИТЬ</button>
+      <button class="ctrl-btn btn-red" style="padding:0 18px" onclick="closeRoomModal()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="k-print-area" style="display:none"></div>
+
+<script>
+  const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f624220bef432c745f602';
+  const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
+  const STORAGE_KEY = 'qiwi_pos_v2011_full';
+  let roomCode = localStorage.getItem('qiwi_kassa_room') || '';
+  let cachedState = null;
+
+  function openRoomModal() {
+    document.getElementById('m-room-code').value = roomCode || '';
+    document.getElementById('m-room-pass').value = '';
+    document.getElementById('m-room-err').style.display = 'none';
+    document.getElementById('room-modal').style.display = 'flex';
+  }
+  function closeRoomModal() {
+    document.getElementById('room-modal').style.display = 'none';
+  }
+
+  async function submitRoomModal() {
+    const code = document.getElementById('m-room-code').value.trim();
+    const pass = document.getElementById('m-room-pass').value.trim();
+    const errEl = document.getElementById('m-room-err');
+    if (!code || !pass) {
+      errEl.innerText = 'Заполните оба поля: код комнаты и пароль!';
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.color = '#38bdf8';
+    errEl.innerText = '⏳ Проверка комнаты в облаке...';
+    errEl.style.display = 'block';
+
+    try {
+      const r = await fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } });
+      const res = await r.json();
+      let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
+      let roomData = allRooms[code];
+
+      if (roomData && roomData._kassaPass) {
+        if (pass !== roomData._kassaPass) {
+          errEl.style.color = '#f87171';
+          errEl.innerText = '⛔ Неверный пароль кассира для этой комнаты!';
+          return;
+        }
+        roomCode = code;
+        localStorage.setItem('qiwi_kassa_room', roomCode);
+        cachedState = roomData;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(roomData));
+      } else {
+        roomCode = code;
+        localStorage.setItem('qiwi_kassa_room', roomCode);
+        let st = roomData || getState();
+        st._kassaPass = pass;
+        allRooms[roomCode] = st;
+        await fetch(JB_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY },
+          body: JSON.stringify({ rooms: allRooms })
+        });
+        cachedState = st;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+      }
+      updateRoomBtn();
+      renderUI();
+      closeRoomModal();
+      beep(960);
+    } catch (e) {
+      errEl.style.color = '#f87171';
+      errEl.innerText = 'Ошибка связи с облаком. Проверьте интернет.';
+    }
+  }
+
+  function getDefaultState() {
+    return {
       tx: 0, total: 0, cashBox: 0, broken: false,
       walletPhone: '9005553535', walletOwner: 'Владелец QIWI',
       walletDob: '01.01.2000', walletBal: 500,
       hist: [{ t: 'Пополнение с карты', v: '+500 ₽' }]
     };
   }
+  function getState() { return cachedState || JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultState(); }
 
-    let cachedState = null;
+  function updateRoomBtn() {
+    const btn = document.getElementById('k-room-btn');
+    const sub = document.getElementById('k-sub-title');
+    if (roomCode) {
+      btn.innerText = '🔑 Комната: ' + roomCode;
+      sub.innerText = 'Пульт оператора • Подключена комната "' + roomCode + '"';
+    } else {
+      btn.innerText = '🔑 Выбрать комнату';
+      sub.innerText = 'Пульт оператора • Нажмите "Выбрать комнату"';
+    }
+  }
+
   function saveState(st) {
+    if (!roomCode) { openRoomModal(); return; }
+    if (cachedState && cachedState._kassaPass) { st._kassaPass = cachedState._kassaPass; }
     cachedState = st;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
     renderUI();
-    fetch('/api/state', { method: 'POST', body: JSON.stringify(st) }).catch(() => {});
-  }
-  setInterval(() => {
-    fetch('/api/state').then(r => r.json()).then(srvSt => {
-      cachedState = srvSt;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(srvSt));
-      renderUI();
+    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r => r.json()).then(res => {
+      let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
+      allRooms[roomCode] = st;
+      fetch(JB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY }, body: JSON.stringify({ rooms: allRooms }) }).catch(() => {});
     }).catch(() => {});
-  }, 2500);
+  }
 
   function formatPhone(d) {
     const s = String(d || '9005553535').padEnd(10, '_');
     return '+7 (' + s.slice(0, 3) + ') ' + s.slice(3, 6) + '-' + s.slice(6, 8) + '-' + s.slice(8, 10);
   }
-
   function beep(freq) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -154,223 +238,84 @@
 
   function renderUI() {
     const st = getState();
-    document.getElementById('k-cash').innerText = st.cashBox;
-    document.getElementById('k-total').innerText = st.total;
-    document.getElementById('k-tx').innerText = st.tx;
-    document.getElementById('k-wallet-info').innerText = formatPhone(st.walletPhone) + ' (' + st.walletOwner + ')';
-    document.getElementById('k-wallet-bal').innerText = st.walletBal + ' ₽';
-
-    const pill = document.getElementById('k-status-pill');
-    const btn = document.getElementById('k-toggle-btn');
+    document.getElementById('k-cash').innerText = st.cashBox || 0;
+    document.getElementById('k-total').innerText = st.total || 0;
+    document.getElementById('k-tx').innerText = st.tx || 0;
+    document.getElementById('k-wallet-info').innerText = formatPhone(st.walletPhone) + ' (' + (st.walletOwner || 'Владелец QIWI') + ')';
+    document.getElementById('k-wallet-bal').innerText = (st.walletBal || 0) + ' ₽';
+    const pill = document.getElementById('k-status-pill'), btn = document.getElementById('k-toggle-btn');
     if (st.broken) {
-      pill.className = 'status-pill st-offline';
-      pill.innerText = '✖ ТЕРМИНАЛ ОТКЛЮЧЁН';
-      btn.className = 'ctrl-btn btn-green';
-      btn.innerText = 'Включить терминал в работу ✓';
+      pill.className = 'status-pill st-offline'; pill.innerText = '✖ ТЕРМИНАЛ ОТКЛЮЧЁН';
+      btn.className = 'ctrl-btn btn-green'; btn.innerText = 'Включить терминал в работу ✓';
     } else {
-      pill.className = 'status-pill st-online';
-      pill.innerText = '● ТЕРМИНАЛ В СЕТИ';
-      btn.className = 'ctrl-btn btn-red';
-      btn.innerText = 'Отключить терминал (Тех. работы)';
+      pill.className = 'status-pill st-online'; pill.innerText = '● ТЕРМИНАЛ В СЕТИ';
+      btn.className = 'ctrl-btn btn-red'; btn.innerText = 'Отключить терминал (Тех. работы)';
     }
-
-    const list = document.getElementById('k-log-list');
-    list.innerHTML = '';
-    if (!st.hist || st.hist.length === 0) {
-      list.innerHTML = '<div style="color:#64748b;text-align:center;padding:24px">Операций пока нет</div>';
-    } else {
-      st.hist.forEach(item => {
-        const isPlus = String(item.v).startsWith('+');
-        list.innerHTML += '<div class="log-row"><span>' + item.t + '</span><div style="display:flex;align-items:center;gap:8px"><span class="' + (isPlus ? 'badge-in' : 'badge-out') + '">' + item.v + '</span><button style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px" onclick="printSingleReceipt(\'' + item.t.replace(/'/g, "") + '\',\'' + item.v + '\')">🖨 Чек</button></div></div>';
-      });
-    }
+    const list = document.getElementById('k-log-list'); list.innerHTML = '';
+    (st.hist || []).forEach(item => {
+      const isPlus = String(item.v).startsWith('+');
+      const safeTitle = String(item.t).replace(/'/g, '');
+      list.innerHTML += '<div class="log-row"><span>' + item.t + '</span><div style="display:flex;align-items:center;gap:8px"><span class="' + (isPlus ? 'badge-in' : 'badge-out') + '">' + item.v + '</span><button style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px" onclick="printSingleReceipt(\'' + safeTitle + '\',\'' + item.v + '\')">🖨 Чек</button></div></div>';
+    });
   }
 
-  function toggleTerminal() {
-    const st = getState();
-    st.broken = !st.broken;
-    saveState(st);
-    beep(st.broken ? 320 : 880);
-  }
-
+  function toggleTerminal() { const st = getState(); st.broken = !st.broken; saveState(st); beep(st.broken ? 320 : 880); }
   function collectCash() {
-    const st = getState();
-    if (st.cashBox <= 0) { alert('Купюроприёмник пуст!'); return; }
-    const sum = st.cashBox;
-    st.cashBox = 0;
+    const st = getState(); if ((st.cashBox || 0) <= 0) { alert('Купюроприёмник пуст!'); return; }
+    const sum = st.cashBox; st.cashBox = 0;
     st.hist.unshift({ t: 'Инкассация кассетой (Кассир)', v: '-' + sum + ' ₽' });
-    saveState(st);
-    beep(640);
+    saveState(st); beep(640);
   }
-
   function resetShift() {
     if (!confirm('Закрыть смену и обнулить счётчики?')) return;
-    const st = getState();
-    st.tx = 0; st.total = 0; st.cashBox = 0;
+    const st = getState(); st.tx = 0; st.total = 0; st.cashBox = 0;
     st.hist.unshift({ t: 'Закрытие смены оператором', v: '0 ₽' });
-    saveState(st);
-    beep(520);
+    saveState(st); beep(520);
   }
-
   function kassaTopup() {
-    const inp = document.getElementById('k-add-sum');
-    const sum = parseInt(inp.value || '0', 10);
+    const inp = document.getElementById('k-add-sum'), sum = parseInt(inp.value || '0', 10);
     if (sum <= 0) { alert('Введите сумму пополнения!'); return; }
-    const st = getState();
-    st.walletBal += sum;
-    st.tx++;
-    st.total += sum;
+    const st = getState(); st.walletBal = (st.walletBal || 0) + sum; st.tx = (st.tx || 0) + 1; st.total = (st.total || 0) + sum;
     st.hist.unshift({ t: 'Пополнение через Кассира (' + formatPhone(st.walletPhone) + ')', v: '+' + sum + ' ₽' });
-    inp.value = '';
-    saveState(st);
-    beep(960);
+    inp.value = ''; saveState(st); beep(960);
   }
 
-  function updateClock() {
-    document.getElementById('k-clock').innerText = new Date().toTimeString().slice(0, 5);
-  }
-
-  setInterval(updateClock, 1000);
-  setInterval(renderUI, 1000);
-  window.addEventListener('storage', renderUI);
-  updateClock();
-  renderUI();
-</script>
-<div id="k-print-area" style="display:none"></div>
-<script>
   function printSingleReceipt(title, sum) {
     const area = document.getElementById('k-print-area');
     area.innerHTML = '<div style="text-align:center;font-weight:bold">VISA QIWI WALLET • КАССА</div>' +
-      '<div style="text-align:center">АВТОМАТ № 9482011</div>----------------------------------<br>' +
-      'ДАТА: ' + new Date().toLocaleString() + '<br>' +
-      'ОПЕРАЦИЯ: ' + title + '<br>' +
-      'СУММА: ' + sum + '<br>' +
-      'КОД: #' + Math.floor(100000 + Math.random() * 900000) + '<br>' +
-      '----------------------------------<br><div style="text-align:center;font-weight:bold">КОПИЯ ЧЕКА • ОПЛАЧЕНО</div>';
+      '<div style="text-align:center">КОМНАТА: ' + (roomCode || 'ЛОКАЛЬНАЯ') + '</div>----------------------------------<br>' +
+      'ДАТА: ' + new Date().toLocaleString() + '<br>ОПЕРАЦИЯ: ' + title + '<br>СУММА: ' + sum + '<br>' +
+      'КОД: #' + Math.floor(100000 + Math.random() * 900000) + '<br>----------------------------------<br><div style="text-align:center;font-weight:bold">КОПИЯ ЧЕКА • ОПЛАЧЕНО</div>';
     window.print();
   }
+
   function printZReport() {
     const st = getState();
     const area = document.getElementById('k-print-area');
     area.innerHTML = '<div style="text-align:center;font-weight:bold">Z-ОТЧЁТ ПО СМЕНЕ (QIWI)</div>' +
-      '<div style="text-align:center">ТЕРМИНАЛ № 9482011</div>----------------------------------<br>' +
-      'ДАТА ОТЧЁТА: ' + new Date().toLocaleString() + '<br>' +
-      'ВСЕГО ОПЕРАЦИЙ: ' + st.tx + ' шт.<br>' +
-      'НАЛИЧНЫХ В КАССЕТЕ: ' + st.cashBox + ' руб.<br>' +
-      'ОБЩИЙ ОБОРОТ: ' + st.total + ' руб.<br>' +
+      '<div style="text-align:center">КОМНАТА: ' + (roomCode || 'ЛОКАЛЬНАЯ') + '</div>----------------------------------<br>' +
+      'ДАТА ОТЧЁТА: ' + new Date().toLocaleString() + '<br>ВСЕГО ОПЕРАЦИЙ: ' + (st.tx || 0) + ' шт.<br>' +
+      'НАЛИЧНЫХ В КАССЕТЕ: ' + (st.cashBox || 0) + ' руб.<br>ОБЩИЙ ОБОРОТ: ' + (st.total || 0) + ' руб.<br>' +
       '----------------------------------<br><div style="text-align:center;font-weight:bold">ФИСКАЛЬНЫЙ ДОКУМЕНТ ЗАКРЫТ</div>';
     window.print();
   }
-  const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f624220bef432c745f602';
-  const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
-  let roomCode = localStorage.getItem('qiwi_kassa_room') || '';
-  let cachedState = null;
 
-  async function connectToRoom(codeInput) {
-    if (!codeInput || !codeInput.trim()) return;
-    const targetRoom = codeInput.trim();
-    try {
-      const r = await fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } });
-      const res = await r.json();
-      let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
-      let roomData = allRooms[targetRoom];
-
-      if (roomData && roomData._kassaPass) {
-        const pass = prompt('Комната "' + targetRoom + '" защищена. Введите пароль кассира:');
-        if (pass !== roomData._kassaPass) {
-          alert('⛔ НЕВЕРНЫЙ ПАРОЛЬ КАССИРА!');
-          return;
-        }
-        roomCode = targetRoom;
-        localStorage.setItem('qiwi_kassa_room', roomCode);
-        cachedState = roomData;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(roomData));
-        updateRoomBtn();
-        renderUI();
-      } else {
-        const newPass = prompt('Комната "' + targetRoom + '" свободна! Придумайте секретный пароль кассира:');
-        if (!newPass || !newPass.trim()) return;
-        roomCode = targetRoom;
-        localStorage.setItem('qiwi_kassa_room', roomCode);
-        let st = roomData || getState();
-        st._kassaPass = newPass.trim();
-        allRooms[roomCode] = st;
-        await fetch(JB_URL, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY },
-          body: JSON.stringify({ rooms: allRooms })
-        });
-        cachedState = st;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-        updateRoomBtn();
-        renderUI();
-      }
-    } catch (e) {
-      alert('Ошибка подключения к облаку.');
-    }
-  }
-
-  function changeKassaRoom() {
-    const c = prompt('Введите код вашей комнаты (например, dima_9482):', roomCode || '7777');
-    if (c) connectToRoom(c);
-  }
-
-  function updateRoomBtn() {
-    const btn = document.getElementById('k-room-btn');
-    if (btn) btn.innerText = roomCode ? ('🔑 Комната: ' + roomCode) : '🔑 Выбрать комнату';
-  }
-
-  const _origSaveState = saveState;
-  saveState = function(st) {
-    if (!roomCode) { alert('Сначала нажмите кнопку "🔑 Выбрать комнату" вверху!'); return; }
-    if (cachedState && cachedState._kassaPass) { st._kassaPass = cachedState._kassaPass; }
-    _origSaveState(st);
-    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
-      let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
-      allRooms[roomCode] = st;
-      fetch(JB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY }, body: JSON.stringify({ rooms: allRooms }) }).catch(()=>{});
-    }).catch(()=>{});
-  };
-
+  setInterval(() => { document.getElementById('k-clock').innerText = new Date().toTimeString().slice(0, 5); }, 1000);
   setInterval(() => {
     if (!roomCode) return;
-    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
+    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r => r.json()).then(res => {
       const allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
       if (allRooms[roomCode]) {
         cachedState = allRooms[roomCode];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(allRooms[roomCode]));
         renderUI();
       }
-    }).catch(()=>{});
+    }).catch(() => {});
   }, 2500);
 
   updateRoomBtn();
-  if (!roomCode) { setTimeout(changeKassaRoom, 400); }
+  renderUI();
+  if (!roomCode) { openRoomModal(); }
 </script>
 </body>
 </html>
-
-
-<style id="force-a4-print">
-@media print {
-  @page { size: A4 portrait; margin: 10mm; }
-  html, body { width: 100% !important; height: 100% !important; background: #fff !important; }
-  body * { visibility: hidden !important; }
-  #rcp-text, #rcp-text *, #k-print-area, #k-print-area * {
-    visibility: visible !important;
-    font-family: 'Courier New', monospace !important;
-    font-size: 22pt !important;
-    line-height: 1.8 !important;
-  }
-  #rcp-text, #k-print-area {
-    display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
-    width: 100% !important; min-height: 95vh !important; padding: 15mm !important;
-    border: 3pt dashed #000 !important; border-radius: 12pt !important;
-    background: #fff !important; color: #000 !important; box-sizing: border-box !important;
-  }
-  #rcp-text div, #k-print-area div {
-    font-size: 26pt !important; font-weight: bold !important; margin: 12pt 0 !important;
-  }
-}
-</style>
-<button onclick="changeKassaRoom()" id="k-room-btn" style="position:fixed;top:16px;right:290px;z-index:99999;background:#334155;color:#fbbf24;border:2px solid #fb923c;border-radius:12px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)">🔑 Выбрать комнату</button>
