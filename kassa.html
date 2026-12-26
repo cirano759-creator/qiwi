@@ -1,0 +1,294 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>QIWI КАССА И ОБСЛУЖИВАНИЕ ТЕРМИНАЛА №9482011</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#0f172a;color:#f8fafc;overflow:hidden}
+  .app{display:flex;flex-direction:column;height:100%}
+  .header{height:68px;background:linear-gradient(90deg,#1e293b,#0f172a);border-bottom:2px solid #ff8c00;padding:0 28px;display:flex;justify-content:space-between;align-items:center}
+  .brand{display:flex;align-items:center;gap:14px}
+  .q-dot{width:34px;height:34px;border-radius:50%;border:5px solid #ff8c00;position:relative}
+  .q-dot::after{content:"";width:9px;height:9px;background:#ff8c00;border-radius:50% 50% 0 50%;transform:rotate(45deg);position:absolute;bottom:-2px;right:0}
+  .status-pill{padding:7px 16px;border-radius:20px;font-weight:800;font-size:13px}
+  .st-online{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid #22c55e}
+  .st-offline{background:rgba(220,38,38,.2);color:#f87171;border:1px solid #ef4444}
+  .main-grid{flex:1;display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px 28px;overflow:hidden}
+  .panel{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+  .panel-title{font-size:15px;font-weight:800;color:#fb923c;text-transform:uppercase;border-bottom:1px solid #334155;padding-bottom:8px}
+  .stat-card{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:12px 16px}
+  .stat-lbl{font-size:12px;color:#94a3b8;font-weight:700}
+  .stat-val{font-size:26px;font-weight:900;color:#fff;margin-top:2px}
+  .ctrl-btn{height:48px;border:none;border-radius:14px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .ctrl-btn:active{transform:scale(.97)}
+  .btn-red{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#15803d)}
+  .btn-orange{background:linear-gradient(180deg,#fb923c,#ea580c)}
+  .btn-blue{background:linear-gradient(180deg,#38bdf8,#0284c7)}
+  .kassa-box{display:flex;gap:10px}
+  .kassa-inp{flex:1;height:46px;background:#0f172a;border:2px solid #475569;border-radius:12px;padding:0 14px;color:#fff;font-size:16px;font-weight:700;outline:none;user-select:text}
+  .kassa-inp:focus{border-color:#ff8c00}
+  .log-table{flex:1;background:#0f172a;border:1px solid #334155;border-radius:14px;overflow-y:auto;padding:10px}
+  .log-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #1e293b;font-size:14px}
+  .badge-in{background:rgba(34,197,94,.18);color:#4ade80;padding:3px 10px;border-radius:8px;font-weight:800}
+  .badge-out{background:rgba(249,115,22,.18);color:#fb923c;padding:3px 10px;border-radius:8px;font-weight:800}
+      @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    html, body { width: 100% !important; height: auto !important; background: #fff !important; }
+    body * { visibility: hidden !important; }
+    #rcp-text, #rcp-text *, #k-print-area, #k-print-area * { visibility: visible !important; }
+    #rcp-text, #k-print-area {
+      display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
+      width: 100% !important; height: auto !important; min-height: 92vh !important;
+      padding: 40px !important; border: 4px dashed #000 !important; border-radius: 16px !important;
+      font-family: 'Courier New', monospace !important; font-size: 26px !important;
+      line-height: 1.9 !important; background: #fff !important; color: #000 !important;
+      box-sizing: border-box !important; overflow: hidden !important;
+    }
+    #rcp-text div, #k-print-area div { font-size: 32px !important; margin: 14px 0 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <div class="q-dot"></div>
+      <div>
+        <div style="font-size:18px;font-weight:900">QIWI КАССА И ОБСЛУЖИВАНИЕ</div>
+        <div style="font-size:12px;color:#94a3b8">Пульт оператора • Терминал № 9482011</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="font-size:18px;font-weight:800;color:#cbd5e1" id="k-clock">19:00</div>
+      <div class="status-pill st-online" id="k-status-pill">● ТЕРМИНАЛ В СЕТИ</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Левая панель управления и статистики -->
+    <div class="panel">
+      <div class="panel-title">Состояние и касса</div>
+      <div class="stat-card">
+        <div class="stat-lbl">НАЛИЧНЫХ В КУПЮРОПРИЁМНИКЕ</div>
+        <div class="stat-val" style="color:#4ade80"><span id="k-cash">0</span> ₽</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">ОБЩИЙ ОБОРОТ ЗА СМЕНУ</div>
+        <div class="stat-val" style="color:#38bdf8"><span id="k-total">0</span> ₽</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">ПРОВЕДЕНО ОПЕРАЦИЙ</div>
+        <div class="stat-val"><span id="k-tx">0</span> шт.</div>
+      </div>
+
+      <div class="panel-title">Управление автоматом</div>
+      <button class="ctrl-btn btn-red" id="k-toggle-btn" onclick="toggleTerminal()">Отключить терминал (Тех. работы)</button>
+      <button class="ctrl-btn btn-green" onclick="collectCash()">Провести инкассацию (Забрать нал)</button>
+      <button class="ctrl-btn btn-blue" onclick="printZReport()">🖨 Печать Z-отчёта (Смена)</button><button class="ctrl-btn btn-orange" onclick="resetShift()">Закрыть смену (Сброс счётчиков)</button>
+    </div>
+
+    <!-- Правая панель: пополнение кошелька через кассира и журнал -->
+    <div class="panel">
+      <div class="panel-title">Касса приёма платежей на VISA QIWI Wallet</div>
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;font-size:14px">
+          <span style="color:#94a3b8">Активный кошелёк в терминале: <b style="color:#fff" id="k-wallet-info">+7 (900) 555-35-35</b></span>
+          <span style="color:#94a3b8">Баланс: <b style="color:#fbbf24;font-size:16px" id="k-wallet-bal">500 ₽</b></span>
+        </div>
+        <div class="kassa-box">
+          <input type="number" class="kassa-inp" id="k-add-sum" placeholder="Сумма пополнения через кассу (руб.)...">
+          <button class="ctrl-btn btn-blue" style="padding:0 24px" onclick="kassaTopup()">+ ЗАЧИСЛИТЬ НА КОШЕЛЁК</button>
+        </div>
+      </div>
+
+      <div class="panel-title">Журнал операций в реальном времени</div>
+      <div class="log-table" id="k-log-list"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const STORAGE_KEY = 'qiwi_pos_v2011_full';
+
+  function getState() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      tx: 0, total: 0, cashBox: 0, broken: false,
+      walletPhone: '9005553535', walletOwner: 'Владелец QIWI',
+      walletDob: '01.01.2000', walletBal: 500,
+      hist: [{ t: 'Пополнение с карты', v: '+500 ₽' }]
+    };
+  }
+
+      const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f5f7927a63f3294dabe39';
+  const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
+  let cachedState = null;
+  function saveState(st) {
+    cachedState = st;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    renderUI();
+    fetch(JB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY }, body: JSON.stringify(st) }).catch(() => {});
+  }
+  setInterval(() => {
+    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r => r.json()).then(res => {
+      if (res.record) {
+        cachedState = res.record;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(res.record));
+        renderUI();
+      }
+    }).catch(() => {});
+  }, 2500);
+
+  function formatPhone(d) {
+    const s = String(d || '9005553535').padEnd(10, '_');
+    return '+7 (' + s.slice(0, 3) + ') ' + s.slice(3, 6) + '-' + s.slice(6, 8) + '-' + s.slice(8, 10);
+  }
+
+  function beep(freq) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = freq || 760;
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.08);
+    } catch (e) {}
+  }
+
+  function renderUI() {
+    const st = getState();
+    document.getElementById('k-cash').innerText = st.cashBox;
+    document.getElementById('k-total').innerText = st.total;
+    document.getElementById('k-tx').innerText = st.tx;
+    document.getElementById('k-wallet-info').innerText = formatPhone(st.walletPhone) + ' (' + st.walletOwner + ')';
+    document.getElementById('k-wallet-bal').innerText = st.walletBal + ' ₽';
+
+    const pill = document.getElementById('k-status-pill');
+    const btn = document.getElementById('k-toggle-btn');
+    if (st.broken) {
+      pill.className = 'status-pill st-offline';
+      pill.innerText = '✖ ТЕРМИНАЛ ОТКЛЮЧЁН';
+      btn.className = 'ctrl-btn btn-green';
+      btn.innerText = 'Включить терминал в работу ✓';
+    } else {
+      pill.className = 'status-pill st-online';
+      pill.innerText = '● ТЕРМИНАЛ В СЕТИ';
+      btn.className = 'ctrl-btn btn-red';
+      btn.innerText = 'Отключить терминал (Тех. работы)';
+    }
+
+    const list = document.getElementById('k-log-list');
+    list.innerHTML = '';
+    if (!st.hist || st.hist.length === 0) {
+      list.innerHTML = '<div style="color:#64748b;text-align:center;padding:24px">Операций пока нет</div>';
+    } else {
+      st.hist.forEach(item => {
+        const isPlus = String(item.v).startsWith('+');
+        list.innerHTML += '<div class="log-row"><span>' + item.t + '</span><div style="display:flex;align-items:center;gap:8px"><span class="' + (isPlus ? 'badge-in' : 'badge-out') + '">' + item.v + '</span><button style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px" onclick="printSingleReceipt(\'' + item.t.replace(/'/g, "") + '\',\'' + item.v + '\')">🖨 Чек</button></div></div>';
+      });
+    }
+  }
+
+  function toggleTerminal() {
+    const st = getState();
+    st.broken = !st.broken;
+    saveState(st);
+    beep(st.broken ? 320 : 880);
+  }
+
+  function collectCash() {
+    const st = getState();
+    if (st.cashBox <= 0) { alert('Купюроприёмник пуст!'); return; }
+    const sum = st.cashBox;
+    st.cashBox = 0;
+    st.hist.unshift({ t: 'Инкассация кассетой (Кассир)', v: '-' + sum + ' ₽' });
+    saveState(st);
+    beep(640);
+  }
+
+  function resetShift() {
+    if (!confirm('Закрыть смену и обнулить счётчики?')) return;
+    const st = getState();
+    st.tx = 0; st.total = 0; st.cashBox = 0;
+    st.hist.unshift({ t: 'Закрытие смены оператором', v: '0 ₽' });
+    saveState(st);
+    beep(520);
+  }
+
+  function kassaTopup() {
+    const inp = document.getElementById('k-add-sum');
+    const sum = parseInt(inp.value || '0', 10);
+    if (sum <= 0) { alert('Введите сумму пополнения!'); return; }
+    const st = getState();
+    st.walletBal += sum;
+    st.tx++;
+    st.total += sum;
+    st.hist.unshift({ t: 'Пополнение через Кассира (' + formatPhone(st.walletPhone) + ')', v: '+' + sum + ' ₽' });
+    inp.value = '';
+    saveState(st);
+    beep(960);
+  }
+
+  function updateClock() {
+    document.getElementById('k-clock').innerText = new Date().toTimeString().slice(0, 5);
+  }
+
+  setInterval(updateClock, 1000);
+  setInterval(renderUI, 1000);
+  window.addEventListener('storage', renderUI);
+  updateClock();
+  renderUI();
+</script>
+<div id="k-print-area" style="display:none"></div>
+<script>
+  function printSingleReceipt(title, sum) {
+    const area = document.getElementById('k-print-area');
+    area.innerHTML = '<div style="text-align:center;font-weight:bold">VISA QIWI WALLET • КАССА</div>' +
+      '<div style="text-align:center">АВТОМАТ № 9482011</div>----------------------------------<br>' +
+      'ДАТА: ' + new Date().toLocaleString() + '<br>' +
+      'ОПЕРАЦИЯ: ' + title + '<br>' +
+      'СУММА: ' + sum + '<br>' +
+      'КОД: #' + Math.floor(100000 + Math.random() * 900000) + '<br>' +
+      '----------------------------------<br><div style="text-align:center;font-weight:bold">КОПИЯ ЧЕКА • ОПЛАЧЕНО</div>';
+    window.print();
+  }
+  function printZReport() {
+    const st = getState();
+    const area = document.getElementById('k-print-area');
+    area.innerHTML = '<div style="text-align:center;font-weight:bold">Z-ОТЧЁТ ПО СМЕНЕ (QIWI)</div>' +
+      '<div style="text-align:center">ТЕРМИНАЛ № 9482011</div>----------------------------------<br>' +
+      'ДАТА ОТЧЁТА: ' + new Date().toLocaleString() + '<br>' +
+      'ВСЕГО ОПЕРАЦИЙ: ' + st.tx + ' шт.<br>' +
+      'НАЛИЧНЫХ В КАССЕТЕ: ' + st.cashBox + ' руб.<br>' +
+      'ОБЩИЙ ОБОРОТ: ' + st.total + ' руб.<br>' +
+      '----------------------------------<br><div style="text-align:center;font-weight:bold">ФИСКАЛЬНЫЙ ДОКУМЕНТ ЗАКРЫТ</div>';
+    window.print();
+  }
+</script>
+</body>
+</html>
+
+
+<style id="force-a4-print">
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body { width: 100% !important; height: 100% !important; background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #rcp-text, #rcp-text *, #k-print-area, #k-print-area * {
+    visibility: visible !important;
+    font-family: 'Courier New', monospace !important;
+    font-size: 22pt !important;
+    line-height: 1.8 !important;
+  }
+  #rcp-text, #k-print-area {
+    display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
+    width: 100% !important; min-height: 95vh !important; padding: 15mm !important;
+    border: 3pt dashed #000 !important; border-radius: 12pt !important;
+    background: #fff !important; color: #000 !important; box-sizing: border-box !important;
+  }
+  #rcp-text div, #k-print-area div {
+    font-size: 26pt !important; font-weight: bold !important; margin: 12pt 0 !important;
+  }
+}
+</style>

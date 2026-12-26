@@ -1,0 +1,808 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VISA QIWI WALLET — С Новым Годом!</title>
+<style>
+  *{box-sizing:border-box;font-family:Tahoma,'Segoe UI',Arial,sans-serif;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:radial-gradient(circle at 50% 25%,#ffffff 0%,#e2e8f2 100%);overflow:hidden}
+  .terminal{width:100%;height:100%;display:flex;flex-direction:column;position:relative}
+  .snow-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+  .snowflake{position:absolute;color:#93c5fd;opacity:.55;font-size:18px;animation:fall linear infinite}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0deg)}100%{transform:translateY(820px) rotate(360deg)}}
+  .real-ad-bar{width:100%;height:96px;background:linear-gradient(90deg,#ea580c,#f59e0b);position:relative;overflow:hidden;border-bottom:3px solid #ff8c00;box-shadow:0 5px 18px rgba(15,23,42,.24);cursor:pointer;z-index:20;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .ad-tag{position:absolute;top:10px;right:22px;background:rgba(15,23,42,.78);color:#e2e8f0;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);z-index:5}
+  .ad-caption-bar{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(0,0,0,.84),transparent);color:#fff;padding:12px 24px 7px 24px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+  .top-bar{width:100%;height:76px;position:relative;z-index:10;flex-shrink:0}
+  .top-left,.top-right{position:absolute;top:0;background:linear-gradient(180deg,#ffffff,#d8dde6);border:1px solid #b8c0cc;border-top:none;border-radius:0 0 18px 18px;padding:7px 36px;text-align:center;color:#334155;box-shadow:0 4px 12px rgba(15,23,42,.1)}
+  .top-left{left:30px}.top-right{right:30px}
+  .clock-val{font-size:26px;font-weight:800;cursor:pointer;line-height:1.1;color:#0f172a}
+  .date-val{font-size:19px;font-weight:700;line-height:1.1;color:#1e293b}.day-val{font-size:12px;color:#64748b}
+  .music-btn{position:absolute;top:12px;left:202px;background:linear-gradient(180deg,#fff,#f1f5f9);border:2px solid #cbd5e1;border-radius:24px;padding:6px 15px;font-size:12px;font-weight:800;color:#475569;cursor:pointer}
+  .music-btn.on{border-color:#ff8c00;color:#ea580c;background:linear-gradient(180deg,#fff,#fff7ed)}
+  .top-center-box{position:absolute;top:0;left:50%;margin-left:-100px;width:200px;height:82px;background:linear-gradient(180deg,#ffffff,#f8fafc);border:1px solid #d5d8de;border-top:none;box-shadow:0 6px 16px rgba(15,23,42,.1);display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:0 0 20px 20px}
+  .q-logo-ring{width:38px;height:38px;border-radius:50%;border:5px solid #ff8c00;position:relative}
+  .q-logo-ring::after{content:"";width:11px;height:11px;background:#ff8c00;border-radius:50% 50% 0 50%;transform:rotate(45deg);position:absolute;bottom:-2px;right:1px}
+  .santa-hat{position:absolute;top:3px;left:50%;margin-left:-32px;z-index:12;pointer-events:none}
+  .screen{flex:1;width:100%;display:none;flex-direction:column;align-items:center;justify-content:center;padding:8px 36px 74px 36px;position:relative;z-index:5}
+  .screen.active{display:flex;animation:fadeIn .22s ease-out}
+  @keyframes fadeIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .main-stage{display:flex;align-items:center;justify-content:center;gap:26px;width:100%}
+  .dragon-box{width:235px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .ny-2011-badge{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fef08a;font-size:19px;font-weight:900;padding:7px 16px;border-radius:18px;border:3px solid #fbbf24;box-shadow:0 8px 18px rgba(185,28,28,.35);transform:rotate(-4deg);margin-bottom:4px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .dragon-svg{filter:drop-shadow(0 8px 14px rgba(15,23,42,.2));animation:dragonFloat 3s ease-in-out infinite}
+  @keyframes dragonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .center-stack{display:flex;flex-direction:column;align-items:center;gap:14px;width:430px}
+  .q-btn{width:100%;height:86px;display:flex;align-items:center;padding:0 24px;cursor:pointer;box-shadow:0 10px 20px rgba(15,23,42,.18),inset 0 2px 2px rgba(255,255,255,.55);transition:transform .1s;position:relative}
+  .q-btn:active{transform:scale(.97)}
+  .q-btn-top{border-radius:50% 50% 18px 18px/26px 26px 18px 18px;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 52%,#0369a1 100%);border:2px solid #7dd3fc;color:#fff}
+  .q-btn-mid{border-radius:18px;background:linear-gradient(180deg,#ffffff 0%,#eef2f6 100%);border:3px solid #ff8c00;color:#0c4a6e}
+  .q-btn-bot{border-radius:18px 18px 50% 50%/18px 18px 26px 26px;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 52%,#0369a1 100%);border:2px solid #7dd3fc;color:#fff}
+  .q-icon-col{width:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.35);padding-right:16px;margin-right:18px;height:54px}
+  .q-btn-mid .q-icon-col{border-right:1px solid #cbd5e1}
+  .q-label{font-size:21px;font-weight:800;line-height:1.15}
+  .info-circle-wrap{display:flex;flex-direction:column;align-items:center;margin-top:2px;cursor:pointer}
+  .info-circle{width:46px;height:46px;border-radius:50%;border:2px solid #94a3b8;background:#fff;color:#475569;font-family:Georgia,serif;font-size:24px;font-weight:700;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+  .info-txt{font-size:12px;color:#64748b;margin-top:2px;font-weight:700}
+  .promo-card{width:225px;background:#fff;border:2px solid #fed7aa;border-radius:18px;box-shadow:0 10px 24px rgba(15,23,42,.09);overflow:hidden;align-self:flex-end;margin-bottom:18px}
+  .promo-top{background:linear-gradient(135deg,#ff9800,#ea580c);padding:15px;height:114px;color:#fff}
+  .promo-top h4{margin:0 0 5px 0;font-size:17px;font-weight:900}.promo-top p{margin:0;font-size:11px;opacity:.95}
+  .promo-body{padding:13px;font-size:12px;color:#475569;line-height:1.4}
+  .sub-title{font-size:23px;font-weight:800;color:#0f172a;margin-bottom:12px;text-align:center}
+  .tabs-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;justify-content:center;max-width:950px}
+  .cat-pill{padding:8px 15px;border-radius:20px;background:linear-gradient(180deg,#fff,#f1f5f9);border:2px solid #cbd5e1;font-weight:800;color:#334155;cursor:pointer;font-size:13px}
+  .cat-pill.active{background:linear-gradient(180deg,#ff9800,#ea580c);border-color:#c2410c;color:#fff}
+  .providers-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:940px;max-height:345px;overflow-y:auto;padding:4px}
+  .prov-card{height:104px;background:linear-gradient(180deg,#ffffff,#f8fafc);border:2px solid #e2e8f0;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 4px 10px rgba(15,23,42,.06);padding:6px}
+  .prov-card:hover{border-color:#ff8c00;transform:translateY(-2px)}
+  .prov-icon{width:48px;height:48px;margin-bottom:5px;display:flex;justify-content:center;align-items:center}
+  .prov-name{font-size:13px;font-weight:800;color:#1e293b;text-align:center;line-height:1.15}
+  .num-display{width:520px;height:60px;background:#fff;border:3px solid #ff8c00;border-radius:16px;font-size:29px;font-weight:800;text-align:center;line-height:54px;margin-bottom:10px;color:#0f172a}
+  .clean-text-input{width:620px;height:68px;background:#fff;border:3px solid #ff8c00;border-radius:18px;font-size:25px;font-weight:700;text-align:center;color:#0f172a;outline:none;padding:0 24px;user-select:text}
+  .pad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:490px}
+  .pad-btn{height:56px;background:linear-gradient(180deg,#ffffff,#e2e8f0);border:1px solid #cbd5e1;border-radius:14px;font-size:25px;font-weight:800;color:#0f172a;cursor:pointer}
+  .pad-btn:active{background:#ff8c00;color:#fff}
+  .method-grid{display:flex;justify-content:center;gap:22px;width:880px;margin-top:6px}
+  .method-card{width:280px;height:215px;background:linear-gradient(180deg,#ffffff,#f8fafc);border:3px solid #cbd5e1;border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;text-align:center;cursor:pointer}
+  .method-card:hover{border-color:#ff8c00;transform:translateY(-4px)}
+  .method-icon{width:66px;height:66px;margin-bottom:10px;display:flex;justify-content:center;align-items:center}
+  .method-title{font-size:20px;font-weight:800;color:#0f172a;margin-bottom:5px}.method-desc{font-size:13px;color:#64748b;line-height:1.3}
+  .cash-box{display:flex;gap:26px;width:780px;align-items:stretch}
+  .cash-info{flex:1;background:#fff;border:2px solid #cbd5e1;border-radius:20px;padding:22px;font-size:19px;line-height:1.8;display:flex;flex-direction:column;justify-content:center}
+  .cash-bills{width:300px;background:linear-gradient(180deg,#1e293b,#0f172a);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;color:#fff}
+  .acceptor-slot{height:10px;background:#020617;border:2px solid #10b981;border-radius:6px;box-shadow:0 0 14px #10b981;margin-bottom:4px}
+  .bill-btn{height:44px;border:none;border-radius:10px;color:#fff;font-size:17px;font-weight:800;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:0 18px}
+  .card-reader-box{width:660px;background:#fff;border:3px solid #0284c7;border-radius:24px;padding:26px;text-align:center;box-shadow:0 14px 34px rgba(15,23,42,.12);margin:0 auto}
+  .target-pill{font-size:20px;font-weight:800;color:#0369a1;margin:8px 0 16px 0;background:#f0f9ff;padding:10px;border-radius:14px;border:2px dashed #38bdf8}
+  .nfc-anim{width:92px;height:92px;margin:0 auto 12px auto;border-radius:50%;background:linear-gradient(135deg,#dcfce7,#bbf7d0);display:flex;justify-content:center;align-items:center;animation:nfcPulse 1.4s infinite;border:3px solid #16a34a}
+  @keyframes nfcPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(22,163,74,.5)}50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(22,163,74,0)}}
+  .reader-status{font-size:21px;font-weight:800;color:#0f172a;margin-bottom:6px}.reader-sub{font-size:15px;color:#64748b}
+  .success-big-btn{margin-top:14px;width:100%;height:64px;border:none;border-radius:16px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font-size:22px;font-weight:900;cursor:pointer}
+  .spinner{width:58px;height:58px;border:7px solid #e2e8f0;border-top:7px solid #ff8c00;border-radius:50%;margin:0 auto 14px auto;animation:spin .9s linear infinite}
+  @keyframes spin{100%{transform:rotate(360deg)}}
+  .progress-track{width:100%;height:15px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin-top:14px;border:1px solid #cbd5e1}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#ff8c00,#22c55e);transition:width .4s ease}
+  .receipt-card{width:395px;background:#fffef5;border:1px dashed #64748b;padding:20px;font-family:'Courier New',monospace;font-size:14px;box-shadow:0 10px 28px rgba(0,0,0,.15);border-radius:6px}
+  .confirm-card{width:640px;background:#fff;border:2px solid #ff8c00;border-radius:20px;padding:22px;font-size:18px;line-height:1.75}
+  .bottom-nav{position:absolute;bottom:14px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center;z-index:10}
+  .nav-btn{height:54px;padding:0 30px;border-radius:16px;border:none;font-size:18px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.18)}
+  .btn-orange{background:linear-gradient(180deg,#fb923c,#ea580c)}.btn-green{background:linear-gradient(180deg,#22c55e,#15803d)}.btn-red{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+  .qw-cabinet{width:760px;background:#fff;border-radius:24px;border:2px solid #e2e8f0;box-shadow:0 14px 36px rgba(15,23,42,.12);overflow:hidden}
+  .qw-head{background:linear-gradient(135deg,#ff9800,#ea580c);padding:18px 26px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+  .qw-bal-box{background:rgba(255,255,255,.22);padding:8px 18px;border-radius:16px;text-align:right}
+  .qw-body{padding:18px 26px}
+  .qw-actions{display:flex;gap:14px;margin-bottom:12px}
+  .qw-act-btn{flex:1;height:48px;border-radius:14px;border:none;font-size:15px;font-weight:800;cursor:pointer}
+  .qw-hist{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:9px 14px;max-height:115px;overflow-y:auto;font-size:13px;color:#334155}
+  .qw-hist-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #e2e8f0}
+  .sms-stage{display:flex;align-items:center;justify-content:center;gap:38px}
+  .mini-phone{width:240px;height:365px;background:#0f172a;border-radius:32px;padding:12px;border:4px solid #475569;display:flex;flex-direction:column}
+  .phone-notch{width:76px;height:12px;background:#020617;border-radius:10px;margin:0 auto 8px auto}
+  .phone-screen{flex:1;background:linear-gradient(180deg,#1e293b,#334155);border-radius:20px;padding:11px;color:#fff;display:flex;flex-direction:column}
+  .sms-bubble{background:#fff;color:#0f172a;border-radius:14px;padding:9px;margin-top:10px}
+  .dob-row{display:flex;gap:16px;margin:14px 0}
+  .dob-select{height:60px;padding:0 18px;font-size:21px;font-weight:800;border:3px solid #ff8c00;border-radius:16px;background:#fff;color:#0f172a;cursor:pointer}
+  .broken-box{width:720px;background:#fff;border:4px solid #dc2626;border-radius:26px;padding:34px;text-align:center}
+  @media screen and (max-width: 960px) {
+    html, body { overflow-y: auto; height: auto; min-height: 100%; }
+    .terminal { min-height: 100vh; height: auto; }
+    .real-ad-bar { height: 74px; }
+    #ad-hero-text div:first-child { font-size: 16px !important; }
+    #ad-hero-text div:last-child { font-size: 11px !important; }
+    .ad-caption-bar { padding: 6px 12px; }
+    #real-ad-caption { font-size: 11px !important; max-width: 68%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-bar { height: 64px; }
+    .top-left, .top-right { padding: 5px 14px; }
+    .top-left { left: 8px; } .top-right { right: 8px; }
+    .clock-val { font-size: 20px; } .date-val { font-size: 14px; }
+    .music-btn { top: 68px; left: 50%; transform: translateX(-50%); z-index: 30; padding: 4px 12px; font-size: 11px; }
+    .top-center-box { width: 130px; margin-left: -65px; height: 64px; }
+    .q-logo-ring { width: 28px; height: 28px; border-width: 4px; }
+    .screen { padding: 36px 14px 86px 14px; justify-content: flex-start; }
+    .main-stage { flex-direction: column; gap: 14px; }
+    .dragon-box { width: 100%; flex-direction: row; justify-content: center; gap: 12px; }
+    .dragon-svg { width: 85px; height: 95px; }
+    .ny-2011-badge { font-size: 15px; margin-bottom: 0; }
+    .center-stack { width: 100%; max-width: 400px; gap: 10px; }
+    .q-btn { height: 72px; padding: 0 16px; }
+    .q-label { font-size: 17px; }
+    .promo-card { width: 100%; max-width: 400px; align-self: center; margin-bottom: 0; }
+    .providers-grid { grid-template-columns: repeat(3, 1fr); width: 100%; max-height: none; gap: 8px; }
+    .prov-card { height: 92px; }
+    .num-display, .clean-text-input { width: 100%; max-width: 400px; font-size: 22px; height: 54px; line-height: 48px; }
+    .pad-grid { width: 100%; max-width: 380px; gap: 8px; }
+    .pad-btn { height: 52px; font-size: 22px; }
+    .method-grid { flex-direction: column; width: 100%; max-width: 400px; gap: 12px; }
+    .method-card { width: 100%; height: auto; padding: 14px; flex-direction: row; text-align: left; gap: 14px; }
+    .method-icon { width: 48px; height: 48px; margin-bottom: 0; }
+    .cash-box { flex-direction: column; width: 100%; max-width: 400px; gap: 14px; }
+    .cash-bills { width: 100%; }
+    .card-reader-box, .qw-cabinet, .confirm-card, .broken-box { width: 100%; max-width: 420px; padding: 18px; }
+    .sms-stage { flex-direction: column; gap: 16px; }
+    .mini-phone { width: 220px; height: 240px; }
+    .receipt-card { width: 100%; max-width: 360px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(241,245,249,.95); padding: 10px 16px; border-top: 1px solid #cbd5e1; }
+    .nav-btn { height: 46px; padding: 0 20px; font-size: 16px; }
+  }
+  @media screen and (max-width: 960px) {
+    html, body { height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; }
+    .terminal { height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; justify-content: space-between; }
+    .real-ad-bar { height: 56px !important; }
+    .ad-tag { top: 4px !important; right: 8px !important; font-size: 9px !important; padding: 2px 6px !important; }
+    #ad-hero-text { padding-bottom: 10px !important; }
+    #ad-hero-text div:first-child { font-size: 13px !important; }
+    #ad-hero-text div:last-child { font-size: 10px !important; }
+    .ad-caption-bar { padding: 3px 10px !important; }
+    #real-ad-caption { font-size: 10px !important; }
+    .top-bar { height: 48px !important; }
+    .top-left, .top-right { padding: 3px 10px !important; border-radius: 0 0 12px 12px !important; }
+    .clock-val { font-size: 16px !important; } .date-val { font-size: 12px !important; } .day-val { font-size: 10px !important; }
+    .top-center-box { width: 100px !important; margin-left: -50px !important; height: 48px !important; border-radius: 0 0 14px 14px !important; }
+    .q-logo-ring { width: 22px !important; height: 22px !important; border-width: 3px !important; }
+    .santa-hat { width: 30px !important; height: 20px !important; margin-left: -22px !important; top: 1px !important; }
+    .music-btn { top: 52px !important; padding: 2px 10px !important; font-size: 10px !important; }
+    .screen { flex: 1 !important; padding: 26px 12px 60px 12px !important; overflow-y: auto !important; justify-content: center !important; }
+    .main-stage { gap: 8px !important; }
+    .dragon-svg { width: 58px !important; height: 64px !important; }
+    .ny-2011-badge { font-size: 13px !important; padding: 4px 10px !important; }
+    .center-stack { gap: 8px !important; }
+    .q-btn { height: 58px !important; padding: 0 14px !important; }
+    .q-icon-col { width: 46px !important; height: 40px !important; padding-right: 10px !important; margin-right: 12px !important; }
+    .q-icon-col svg { width: 32px !important; height: 32px !important; }
+    .q-label { font-size: 15px !important; }
+    .info-circle { width: 34px !important; height: 34px !important; font-size: 18px !important; }
+    .info-txt { font-size: 10px !important; }
+    .promo-card { display: none !important; }
+    .providers-grid { max-height: calc(100dvh - 210px) !important; overflow-y: auto !important; }
+    .num-display, .clean-text-input { height: 46px !important; line-height: 40px !important; font-size: 19px !important; margin-bottom: 6px !important; }
+    .pad-btn { height: 44px !important; font-size: 20px !important; }
+    .bottom-nav { padding: 6px 14px !important; }
+    .nav-btn { height: 40px !important; font-size: 14px !important; padding: 0 16px !important; }
+  }
+  /* 1. ВЕРТИКАЛЬНЫЙ РЕЖИМ НА ТЕЛЕФОНЕ (PORTRAIT) */
+  @media screen and (max-width: 960px) and (orientation: portrait) {
+    html, body { height: 100dvh !important; overflow: hidden !important; }
+    .terminal { height: 100dvh !important; overflow: hidden !important; }
+    .real-ad-bar { height: 58px !important; }
+    .top-bar { height: 50px !important; }
+    .screen { flex: 1 !important; padding: 28px 14px 62px 14px !important; justify-content: center !important; }
+    .main-stage { flex-direction: column !important; gap: 10px !important; }
+    .dragon-box { width: 100% !important; flex-direction: row !important; justify-content: center !important; gap: 12px !important; }
+    .dragon-svg { width: 64px !important; height: 70px !important; }
+    .center-stack { width: 100% !important; max-width: 390px !important; gap: 9px !important; }
+    .q-btn { height: 62px !important; }
+    .promo-card { display: none !important; }
+    .providers-grid { grid-template-columns: repeat(3, 1fr) !important; max-height: calc(100dvh - 205px) !important; }
+  }
+
+  /* 2. ГОРИЗОНТАЛЬНЫЙ РЕЖИМ НА ТЕЛЕФОНЕ (LANDSCAPE) */
+  @media screen and (max-width: 960px) and (orientation: landscape) {
+    html, body { height: 100dvh !important; overflow: hidden !important; }
+    .terminal { height: 100dvh !important; overflow: hidden !important; }
+    .real-ad-bar { height: 42px !important; }
+    .ad-tag { top: 3px !important; right: 8px !important; font-size: 9px !important; padding: 2px 6px !important; }
+    #ad-hero-text { padding-bottom: 0 !important; }
+    #ad-hero-text div:first-child { font-size: 13px !important; }
+    #ad-hero-text div:last-child { display: none !important; }
+    .ad-caption-bar { display: none !important; }
+    .top-bar { height: 40px !important; }
+    .top-left, .top-right { padding: 2px 12px !important; }
+    .clock-val { font-size: 15px !important; } .date-val { font-size: 11px !important; } .day-val { display: none !important; }
+    .top-center-box { width: 96px !important; margin-left: -48px !important; height: 40px !important; }
+    .q-logo-ring { width: 20px !important; height: 20px !important; border-width: 3px !important; }
+    .santa-hat { display: none !important; }
+    .music-btn { top: 7px !important; left: 105px !important; transform: none !important; padding: 2px 9px !important; font-size: 10px !important; }
+    .screen { flex: 1 !important; padding: 6px 16px 46px 16px !important; justify-content: center !important; overflow: hidden !important; }
+    .main-stage { flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 14px !important; width: 100% !important; }
+    .dragon-box { width: 130px !important; flex-direction: column !important; gap: 2px !important; }
+    .ny-2011-badge { font-size: 11px !important; padding: 3px 8px !important; }
+    .dragon-svg { width: 85px !important; height: 95px !important; }
+    .center-stack { width: 290px !important; max-width: 290px !important; gap: 6px !important; }
+    .q-btn { height: 48px !important; padding: 0 12px !important; }
+    .q-icon-col { width: 38px !important; height: 32px !important; padding-right: 8px !important; margin-right: 10px !important; }
+    .q-icon-col svg { width: 26px !important; height: 26px !important; }
+    .q-label { font-size: 13px !important; }
+    .info-circle-wrap { margin-top: 0 !important; flex-direction: row !important; gap: 6px !important; }
+    .info-circle { width: 24px !important; height: 24px !important; font-size: 14px !important; }
+    .info-txt { font-size: 10px !important; margin-top: 0 !important; }
+    .promo-card { display: block !important; width: 145px !important; align-self: center !important; margin-bottom: 0 !important; border-radius: 12px !important; }
+    .promo-top { padding: 8px !important; height: auto !important; }
+    .promo-top h4 { font-size: 12px !important; margin-bottom: 2px !important; }
+    .promo-top p { font-size: 9px !important; }
+    .promo-body { padding: 8px !important; font-size: 9px !important; line-height: 1.25 !important; }
+    .tabs-row { gap: 4px !important; margin-bottom: 6px !important; }
+    .cat-pill { padding: 4px 8px !important; font-size: 10px !important; }
+    .providers-grid { grid-template-columns: repeat(5, 1fr) !important; gap: 6px !important; max-height: calc(100dvh - 165px) !important; }
+    .prov-card { height: 64px !important; padding: 4px !important; border-radius: 10px !important; }
+    .prov-icon { width: 28px !important; height: 28px !important; margin-bottom: 2px !important; }
+    .prov-icon svg { width: 28px !important; height: 28px !important; }
+    .prov-name { font-size: 10px !important; }
+    .num-display { height: 36px !important; line-height: 32px !important; font-size: 17px !important; margin-bottom: 5px !important; max-width: 340px !important; }
+    .pad-grid { max-width: 340px !important; gap: 4px !important; }
+    .pad-btn { height: 34px !important; font-size: 16px !important; border-radius: 8px !important; }
+    .method-grid { flex-direction: row !important; max-width: 620px !important; gap: 10px !important; }
+    .method-card { flex-direction: column !important; text-align: center !important; padding: 10px !important; }
+    .cash-box { flex-direction: row !important; max-width: 620px !important; }
+    .bill-btn { height: 30px !important; font-size: 13px !important; }
+    .bottom-nav { padding: 4px 16px !important; }
+    .nav-btn { height: 34px !important; font-size: 13px !important; padding: 0 16px !important; }
+  }
+      @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    html, body { width: 100% !important; height: auto !important; background: #fff !important; }
+    body * { visibility: hidden !important; }
+    #rcp-text, #rcp-text *, #k-print-area, #k-print-area * { visibility: visible !important; }
+    #rcp-text, #k-print-area {
+      display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
+      width: 100% !important; height: auto !important; min-height: 92vh !important;
+      padding: 40px !important; border: 4px dashed #000 !important; border-radius: 16px !important;
+      font-family: 'Courier New', monospace !important; font-size: 26px !important;
+      line-height: 1.9 !important; background: #fff !important; color: #000 !important;
+      box-sizing: border-box !important; overflow: hidden !important;
+    }
+    #rcp-text div, #k-print-area div { font-size: 32px !important; margin: 14px 0 !important; }
+  }
+</style>
+</head>
+<body onclick="autoStartMusic()">
+<div class="terminal">
+  <div class="snow-layer" id="snow-layer"></div>
+  <div class="real-ad-bar" onclick="clickTopPromo()">
+    <div class="ad-tag" id="ad-counter">РЕКЛАМА QIWI • 1 / 3</div>
+    <div id="ad-hero-text" style="text-align:center;color:#fff;z-index:3;padding-bottom:14px">
+      <div style="font-size:23px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.35)">VISA QIWI WALLET — Новогодний кэшбэк 10%!</div>
+      <div style="font-size:14px;color:#fef08a;font-weight:700">Пополняйте кошелёк без комиссии и оплачивайте покупки в 1 клик</div>
+    </div>
+    <div class="ad-caption-bar">
+      <div style="font-size:15px;font-weight:800" id="real-ad-caption">VISA QIWI Wallet — платите с удовольствием и получайте новогодние бонусы!</div>
+      <div style="background:#ff8c00;color:#fff;font-size:12px;font-weight:900;padding:5px 14px;border-radius:10px">ОТКРЫТЬ →</div>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <div class="top-left" onclick="secretTap()"><div class="clock-val" id="clock">11:14</div></div>
+    <button class="music-btn on" id="music-toggle" onclick="toggleMusic(event)">♪ Музыка: ВКЛ</button>
+    <svg class="santa-hat" width="44" height="28" viewBox="0 0 44 28"><path d="M8 22 Q20 2 38 14 L28 24 Z" fill="#dc2626"/><rect x="6" y="20" width="24" height="6" rx="3" fill="#fff"/><circle cx="39" cy="14" r="4" fill="#fff"/></svg>
+    <div class="top-center-box"><div class="q-logo-ring"></div><div style="font-size:13px;font-weight:900;color:#0c4a6e;margin-top:3px">QIWI</div></div>
+    <div class="top-right"><div class="date-val" id="date-str">25 декабря</div><div class="day-val" id="day-str">пятница</div></div>
+  </div>
+
+  <div id="s-main" class="screen active">
+    <div class="main-stage">
+      <div class="dragon-box">
+        <div class="ny-2011-badge">🎄 С Новым Годом!</div>
+        <svg class="dragon-svg" width="195" height="220" viewBox="0 0 220 250">
+          <defs>
+            <linearGradient id="drBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9800"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+            <linearGradient id="drBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+          </defs>
+          <path d="M68 115 Q20 75 32 135 Q50 130 68 140 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+          <path d="M152 115 Q200 75 188 135 Q170 130 152 140 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+          <path d="M62 195 Q18 205 24 168 Q34 185 65 182 Z" fill="url(#drBody)"/>
+          <polygon points="22,162 12,174 28,176" fill="#fbbf24"/>
+          <ellipse cx="110" cy="162" rx="52" ry="58" fill="url(#drBody)" stroke="#c2410c" stroke-width="3"/>
+          <ellipse cx="110" cy="168" rx="34" ry="42" fill="url(#drBelly)"/>
+          <circle cx="110" cy="86" r="44" fill="url(#drBody)" stroke="#c2410c" stroke-width="3"/>
+          <path d="M84 48 L72 24 L94 42 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+          <path d="M136 48 L148 24 L126 42 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+          <path d="M88 46 Q112 16 144 38 L130 50 Z" fill="#dc2626"/>
+          <rect x="85" y="43" width="48" height="9" rx="4" fill="#fff"/>
+          <circle cx="145" cy="39" r="6" fill="#fff"/>
+          <circle cx="94" cy="82" r="10" fill="#fff"/><circle cx="96" cy="82" r="5" fill="#0f172a"/><circle cx="98" cy="80" r="2" fill="#fff"/>
+          <circle cx="126" cy="82" r="10" fill="#fff"/><circle cx="124" cy="82" r="5" fill="#0f172a"/><circle cx="126" cy="80" r="2" fill="#fff"/>
+          <path d="M92 104 Q110 118 128 104" stroke="#7c2d12" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="64" cy="152" rx="16" ry="12" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+          <ellipse cx="164" cy="146" rx="20" ry="13" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+          <ellipse cx="84" cy="218" rx="20" ry="11" fill="#ea580c"/>
+          <ellipse cx="136" cy="218" rx="20" ry="11" fill="#ea580c"/>
+        </svg>
+      </div>
+
+      <div class="center-stack">
+        <div class="q-btn q-btn-top" onclick="openCatalog('mobile')">
+          <div class="q-icon-col">
+            <svg width="46" height="46" viewBox="0 0 48 48">
+              <defs><linearGradient id="icG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+              <rect x="8" y="8" width="28" height="14" rx="3" fill="#22c55e" transform="rotate(-8 22 15)"/>
+              <rect x="6" y="14" width="36" height="25" rx="6" fill="url(#icG1)" stroke="#b45309" stroke-width="1.5"/>
+              <rect x="28" y="22" width="15" height="9" rx="4" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+              <circle cx="33" cy="26.5" r="2.5" fill="#92400e"/>
+            </svg>
+          </div>
+          <div class="q-label">ОПЛАТА УСЛУГ</div>
+        </div>
+        <div class="q-btn q-btn-mid" onclick="openQiwiLogin()">
+          <div class="q-icon-col">
+            <svg width="44" height="44" viewBox="0 0 48 48">
+              <circle cx="24" cy="20" r="14" fill="none" stroke="#ff8c00" stroke-width="5"/>
+              <path d="M31 27 L38 34" stroke="#ff8c00" stroke-width="5" stroke-linecap="round"/>
+              <text x="24" y="45" fill="#0369a1" font-size="11" font-weight="900" text-anchor="middle">VISA</text>
+            </svg>
+          </div>
+          <div class="q-label">VISA QIWI WALLET</div>
+        </div>
+        <div class="q-btn q-btn-bot" onclick="openCatalog('banks')">
+          <div class="q-icon-col">
+            <svg width="46" height="46" viewBox="0 0 48 48">
+              <polygon points="24,5 43,16 5,16" fill="#fef08a"/>
+              <rect x="9" y="18" width="5" height="17" rx="1.5" fill="#fff"/>
+              <rect x="21.5" y="18" width="5" height="17" rx="1.5" fill="#fff"/>
+              <rect x="34" y="18" width="5" height="17" rx="1.5" fill="#fff"/>
+              <rect x="5" y="36" width="38" height="5" rx="2" fill="#e0f2fe"/>
+              <circle cx="36" cy="35" r="8" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+              <text x="36" y="39" fill="#78350f" font-size="11" font-weight="900" text-anchor="middle">₽</text>
+            </svg>
+          </div>
+          <div class="q-label">ПОГАШЕНИЕ<br>КРЕДИТОВ</div>
+        </div>
+        <div class="info-circle-wrap" onclick="openInfo()"><div class="info-circle">i</div><div class="info-txt">Информация</div></div>
+      </div>
+
+      <div class="promo-card">
+        <div class="promo-top"><h4>Новогодний<br>бонус +100 ₽!</h4><p>Откройте VISA QIWI Wallet в год Дракона</p></div>
+        <div class="promo-body">Пополняйте Steam по логину, оплачивайте связь, интернет, ЖКХ, соцсети и билеты без очередей.</div>
+      </div>
+    </div>
+  </div>
+  <div id="s-services" class="screen">
+    <div class="tabs-row">
+      <div class="cat-pill active" id="tab-mobile" onclick="switchCat('mobile')">Мобильная связь</div>
+      <div class="cat-pill" id="tab-games" onclick="switchCat('games')">Игры (по нику)</div>
+      <div class="cat-pill" id="tab-inet" onclick="switchCat('inet')">Интернет и ТВ</div>
+      <div class="cat-pill" id="tab-banks" onclick="switchCat('banks')">Банки и кредиты</div>
+      <div class="cat-pill" id="tab-jkh" onclick="switchCat('jkh')">ЖКХ и Госуслуги</div>
+      <div class="cat-pill" id="tab-wallets" onclick="switchCat('wallets')">Кошельки</div>
+      <div class="cat-pill" id="tab-media" onclick="switchCat('media')">Кино и Соцсети</div>
+      <div class="cat-pill" id="tab-market" onclick="switchCat('market')">Маркетплейсы и Такси</div>
+      <div class="cat-pill" id="tab-travel" onclick="switchCat('travel')">Транспорт и Билеты</div>
+    </div>
+    <div class="providers-grid" id="prov-grid"></div>
+  </div>
+  <div id="s-input" class="screen">
+    <div class="sub-title" id="inp-title">Введите номер телефона:</div>
+    <div id="num-wrap" style="display:flex;flex-direction:column;align-items:center">
+      <div class="num-display" id="acc-val">+7 (___) ___-__-__</div>
+      <div class="pad-grid" id="num-pad"></div>
+    </div>
+    <div id="nick-wrap" style="display:none;flex-direction:column;align-items:center">
+      <input type="text" class="clean-text-input" id="nick-input" placeholder="Введите ваш логин / ник..." onkeydown="if(event.key==='Enter')next()">
+      <div style="font-size:15px;color:#64748b;margin-top:14px">Введите логин с клавиатуры и нажмите <b>«ВПЕРЁД →»</b></div>
+    </div>
+  </div>
+  <div id="s-authchoice" class="screen">
+    <div class="sub-title" id="auth-phone-title">Номер: +7 (900) 555-35-35</div>
+    <div class="method-grid">
+      <div class="method-card" onclick="openSmsPhone()">
+        <div class="method-icon"><svg width="66" height="66" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="#0284c7"/><path d="M28 24 L46 36 L28 48 Z" fill="#fff"/></svg></div>
+        <div class="method-title">Вход в кошелёк</div>
+        <div class="method-desc">Войти по коду из СМС на мини-телефоне</div>
+      </div>
+      <div class="method-card" onclick="startRegFio()">
+        <div class="method-icon"><svg width="66" height="66" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="#ff8c00"/><path d="M36 22 V50 M22 36 H50" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
+        <div class="method-title">Регистрация</div>
+        <div class="method-desc">Создать новый VISA QIWI Wallet (+100 ₽ бонус)</div>
+      </div>
+    </div>
+  </div>
+  <div id="s-regfio" class="screen">
+    <div class="sub-title">Шаг 1 из 2 — Введите ваше ФИО (Имя и Фамилию):</div>
+    <input type="text" class="clean-text-input" id="fio-input" placeholder="Например: Иван Иванов" onkeydown="if(event.key==='Enter')next()">
+    <div style="font-size:15px;color:#64748b;margin-top:14px">Напишите имя и нажмите <b>«ВПЕРЁД →»</b></div>
+  </div>
+  <div id="s-regdob" class="screen">
+    <div class="sub-title">Шаг 2 из 2 — Укажите вашу дату рождения:</div>
+    <div class="dob-row">
+      <select class="dob-select" id="dob-day"></select>
+      <select class="dob-select" id="dob-month">
+        <option value="01">Января</option><option value="02">Февраля</option><option value="03">Марта</option>
+        <option value="04">Апреля</option><option value="05">Мая</option><option value="06">Июня</option>
+        <option value="07">Июля</option><option value="08">Августа</option><option value="09">Сентября</option>
+        <option value="10">Октября</option><option value="11">Ноября</option><option value="12">Декабря</option>
+      </select>
+      <select class="dob-select" id="dob-year"></select>
+    </div>
+    <div style="font-size:15px;color:#64748b;margin-top:8px">Нажмите <b>«ВПЕРЁД →»</b> для завершения регистрации</div>
+  </div>
+  <div id="s-welcome" class="screen">
+    <div class="card-reader-box" id="welc-box" style="border-color:#ff8c00">
+      <div id="welc-spin">
+        <div class="spinner"></div>
+        <div class="reader-status" id="welc-st">Соединение с сервером QIWI...</div>
+        <div class="reader-sub">Регистрация нового кошелька и выпуск виртуальной карты...</div>
+        <div class="progress-track"><div class="progress-fill" id="welc-bar"></div></div>
+      </div>
+      <div id="welc-done" style="display:none">
+        <div style="width:74px;height:74px;border-radius:50%;background:#ff8c00;color:#fff;font-size:40px;font-weight:900;line-height:74px;margin:0 auto 10px auto">✓</div>
+        <div style="font-size:26px;font-weight:900;color:#ea580c;margin-bottom:8px" id="welc-title">Добро пожаловать в семью QIWI!</div>
+        <div class="reader-sub" style="font-size:16px;margin-bottom:14px">Ваш кошелёк создан! Начислен новогодний бонус <b>+100 ₽</b></div>
+        <button class="success-big-btn" style="background:linear-gradient(180deg,#ff9800,#ea580c)" onclick="renderQiwiCabinet(false)">ОТКРЫТЬ МОЙ КОШЕЛЁК</button>
+      </div>
+    </div>
+  </div>
+  <div id="s-sms" class="screen">
+    <div class="sms-stage">
+      <div><div class="sub-title">Введите код из СМС:</div><div class="num-display" id="sms-val">_ _ _ _</div><div class="pad-grid" id="sms-pad"></div></div>
+      <div class="mini-phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.8"><span>QIWI Mobile</span><span>LTE 100%</span></div>
+          <div style="text-align:center;font-size:22px;font-weight:700;margin-top:6px" id="phone-clock">11:14</div>
+          <div style="text-align:center;font-size:11px;opacity:.75" id="phone-num-lbl">+7 (900) 555-35-35</div>
+          <div class="sms-bubble">
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#ea580c"><span>СООБЩЕНИЯ • QIWI</span><span>сейчас</span></div>
+            <div style="font-size:12px;margin-top:5px;line-height:1.35">Код для входа в VISA QIWI Wallet: <b style="font-size:19px;color:#0f172a;display:block;margin-top:3px;letter-spacing:3px" id="sms-code-show">4829</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="s-amount" class="screen"><div class="sub-title">Сколько вы хотите внести?</div><div class="num-display" id="amt-val">0 ₽</div><div class="pad-grid" id="amt-pad"></div></div>
+  <div id="s-method" class="screen">
+    <div class="sub-title" id="method-subtitle">Выберите способ оплаты:</div>
+    <div class="method-grid">
+      <div class="method-card" onclick="chooseMethod('card')"><div class="method-icon"><svg width="66" height="66" viewBox="0 0 72 72"><rect x="6" y="16" width="60" height="40" rx="8" fill="#0284c7"/><rect x="6" y="24" width="60" height="8" fill="#0f172a"/><rect x="14" y="40" width="16" height="8" rx="2" fill="#fbbf24"/></svg></div><div class="method-title">Банковская карта</div><div class="method-desc">Оплата через POS-терминал</div></div>
+      <div class="method-card" onclick="chooseMethod('cash')"><div class="method-icon"><svg width="66" height="66" viewBox="0 0 72 72"><rect x="6" y="18" width="60" height="36" rx="6" fill="#16a34a"/><rect x="12" y="24" width="48" height="24" rx="3" stroke="#bbf7d0" stroke-width="2" fill="none"/><circle cx="36" cy="36" r="8" fill="#bbf7d0"/></svg></div><div class="method-title">Наличными</div><div class="method-desc">Внести купюры в купюроприёмник</div></div>
+      <div class="method-card" id="method-qiwi-card" onclick="chooseMethod('qiwi')"><div class="method-icon"><svg width="66" height="66" viewBox="0 0 72 72"><circle cx="36" cy="36" r="28" fill="#ff8c00"/><circle cx="36" cy="36" r="18" fill="#fff"/><path d="M44 44 L54 54" stroke="#ff8c00" stroke-width="8" stroke-linecap="round"/></svg></div><div class="method-title">QIWI Кошелёк</div><div class="method-desc">Списать с баланса QIWI Кошелька</div></div>
+    </div>
+  </div>
+  <div id="s-cash" class="screen">
+    <div class="sub-title">Вставьте купюры в купюроприёмник:</div>
+    <div class="cash-box">
+      <div class="cash-info"><div>Сервис: <b id="c-srv"></b></div><div>Получатель: <b id="c-acc"></b></div><div>Нужно внести: <b id="c-need" style="color:#0369a1">0</b> руб.</div><div>Внесено: <b id="c-ins" style="color:#15803d;font-size:25px">0</b> руб.</div></div>
+      <div class="cash-bills">
+        <div style="text-align:center;font-size:12px;color:#94a3b8;font-weight:700">КУПЮРОПРИЁМНИК CASHCODE</div><div class="acceptor-slot"></div>
+        <button class="bill-btn" style="background:#3b5998" onclick="insertCashBill(50)"><span>БИЛЕТ</span><span>50 ₽</span></button>
+        <button class="bill-btn" style="background:#9e7b4f" onclick="insertCashBill(100)"><span>БИЛЕТ</span><span>100 ₽</span></button>
+        <button class="bill-btn" style="background:#7b3f8d" onclick="insertCashBill(500)"><span>БИЛЕТ</span><span>500 ₽</span></button>
+        <button class="bill-btn" style="background:#1b7a68" onclick="insertCashBill(1000)"><span>БИЛЕТ</span><span>1000 ₽</span></button>
+        <button class="bill-btn" style="background:#a93226" onclick="insertCashBill(5000)"><span>БИЛЕТ</span><span>5000 ₽</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="s-qiwi" class="screen">
+    <div class="qw-cabinet">
+      <div class="qw-head">
+        <div><div style="font-size:12px;opacity:.9" id="qw-owner-lbl">VISA QIWI WALLET • СТАТУС: ОСНОВНОЙ</div><div style="font-size:22px;font-weight:800;margin-top:3px" id="qw-phone-lbl">+7 (900) 555-35-35</div></div>
+        <div class="qw-bal-box"><div style="font-size:12px">У вас на счёте:</div><div style="font-size:26px;font-weight:900" id="qw-bal-lbl">500 ₽</div></div>
+      </div>
+      <div class="qw-body">
+        <div id="qw-pay-banner" style="display:none;background:#fff7ed;border:2px solid #fb923c;border-radius:12px;padding:10px;margin-bottom:12px;justify-content:space-between;align-items:center">
+          <div><div style="font-size:12px;color:#9a3412">Счёт на оплату:</div><div style="font-size:16px;font-weight:800;color:#1e293b" id="qw-bill-desc"></div></div>
+          <button class="nav-btn btn-green" style="height:44px;font-size:16px" onclick="payFromQiwiBalance()">ОПЛАТИТЬ С КОШЕЛЬКА</button>
+        </div>
+        <div class="qw-actions">
+          <button class="qw-act-btn" style="background:#ff8c00;color:#fff" onclick="topupThisQiwi()">+ Пополнить этот кошелёк</button>
+          <button class="qw-act-btn" style="background:#e2e8f0;color:#1e293b" onclick="openCatalog('mobile')">Оплатить услуги с баланса</button>
+        </div>
+        <div style="font-weight:700;color:#475569;margin-bottom:5px;font-size:13px">Последние операции по кошельку:</div>
+        <div class="qw-hist" id="qw-hist-list"></div>
+      </div>
+    </div>
+  </div>
+  <div id="s-pay" class="screen">
+    <div class="card-reader-box" id="pay-box">
+      <div style="font-size:17px;color:#475569;font-weight:700" id="pay-mode-lbl">Оплата через внешний POS-терминал</div>
+      <div class="target-pill" id="pay-target"></div>
+      <div id="nfc-waiting"><div class="nfc-anim"><svg width="50" height="50" viewBox="0 0 54 54"><rect x="6" y="14" width="42" height="26" rx="5" fill="#15803d"/><rect x="6" y="20" width="42" height="6" fill="#052e16"/><rect x="12" y="31" width="12" height="5" fill="#fef08a"/></svg></div><div class="reader-status">Приложите карту к терминалу оплаты</div><div class="reader-sub" id="wait-timer">Пожалуйста, подождите... (5 сек.)</div></div>
+      <div id="nfc-done" style="display:none"><div class="reader-status" style="color:#15803d">Нажмите после оплаты на POS-терминале:</div><button class="success-big-btn" onclick="startFakeConnect(false)">ОПЛАЧЕНО УСПЕШНО</button></div>
+      <div id="nfc-connecting" style="display:none"><div class="spinner"></div><div class="reader-status" id="conn-status">Соединение с сервером QIWI...</div><div class="reader-sub" id="conn-sub">Отправка запроса...</div><div class="progress-track"><div class="progress-fill" id="conn-bar"></div></div></div>
+      <div id="nfc-declined" style="display:none"><div style="font-size:48px;color:#dc2626;font-weight:900;margin-bottom:6px">✖ ОТКЛОНЕНО</div><div class="reader-status" style="color:#b91c1c">Недостаточно средств на счёте QIWI Кошелька</div><div class="reader-sub" id="decl-sub"></div><button class="success-big-btn" style="background:linear-gradient(180deg,#ff9800,#ea580c)" onclick="topupThisQiwi()">ПОПОЛНИТЬ КОШЕЛЁК</button></div>
+    </div>
+  </div>
+  <div id="s-receipt" class="screen"><div class="sub-title">Платёж проведён! Возьмите квитанцию:</div><div class="receipt-card" id="rcp-text"></div><button class="nav-btn btn-orange" style="margin-top:12px" onclick="window.print()">🖨 РАСПЕЧАТАТЬ ЧЕК</button></div>
+  <div id="s-info" class="screen"><div class="sub-title">Информация о терминале</div><div class="confirm-card"><div>Номер терминала: <b>№ 9482011</b></div><div>Агент: <b>ООО «КИВИ-ТЕРМИНАЛ»</b></div><div>Оплата: <b>Карта (POS), Наличные, QIWI Кошелёк</b></div><div>Поддержка: <b>8-800-707-77-59</b></div></div></div>
+  <div id="s-admin" class="screen">
+    <div class="sub-title">Сервисное меню владельца</div>
+    <div class="confirm-card" style="margin-bottom:14px">
+      <div>Состояние автомата: <b id="adm-state-lbl" style="color:#16a34a">РАБОТАЕТ (В СЕТИ)</b></div>
+      <div>Проведено операций: <b id="adm-tx">0</b> шт. • Наличных: <b id="adm-cash">0</b> руб. • Оборот: <b id="adm-sum">0</b> руб.</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="nav-btn btn-red" id="adm-toggle-btn" onclick="toggleBrokenMode()">Терминал НЕ РАБОТАЕТ</button>
+      <button class="nav-btn btn-green" onclick="doCollectCash()">Инкассация</button>
+      <button class="nav-btn btn-orange" onclick="doResetStats()">Сбросить статистику</button>
+    </div>
+  </div>
+  <div id="s-broken" class="screen">
+    <div class="broken-box">
+      <div style="width:84px;height:84px;border-radius:50%;background:#fee2e2;color:#dc2626;font-size:48px;font-weight:900;line-height:84px;margin:0 auto 14px auto;border:3px solid #ef4444">!</div>
+      <div style="font-size:28px;font-weight:900;color:#b91c1c;margin-bottom:10px">ТЕРМИНАЛ ВРЕМЕННО НЕ РАБОТАЕТ</div>
+      <div style="font-size:17px;color:#475569;line-height:1.5;margin-bottom:16px">Проводится техническое обслуживание или отсутствует связь с сервером.<br>Приносим извинения за доставленные неудобства.</div>
+      <div style="display:inline-block;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 20px;font-size:14px;color:#334155">Терминал <b>№ 9482011</b> • Поддержка: <b>8-800-707-77-59</b></div>
+    </div>
+  </div>
+  <div class="bottom-nav"><button class="nav-btn btn-orange" id="btn-back" onclick="prev()" style="visibility:hidden">← НАЗАД</button><button class="nav-btn btn-green" id="btn-next" onclick="next()" style="visibility:hidden">ВПЕРЁД →</button></div>
+</div>
+<script>
+  (function(){const sl=document.getElementById('snow-layer');for(let i=0;i<18;i++){const s=document.createElement('div');s.className='snowflake';s.innerText='❄';s.style.left=(i*5.5+2)+'%';s.style.animationDuration=(7+i%5)+'s';s.style.animationDelay=(-i*.6)+'s';sl.appendChild(s);}})();
+
+  const REAL_ADS=[
+    {bg:'linear-gradient(90deg,#ea580c,#f59e0b)',title:'VISA QIWI WALLET — Новогодний кэшбэк 10%!',sub:'Пополняйте кошелёк без комиссии и оплачивайте покупки в 1 клик',caption:'VISA QIWI Wallet — платите с удовольствием и получайте новогодние бонусы!',act:'qiwi'},
+    {bg:'linear-gradient(90deg,#0f172a,#1d4ed8)',title:'STEAM ПО ЛОГИНУ — Новогодняя распродажа игр!',sub:'Мгновенное пополнение аккаунта через терминал QIWI',caption:'Пополнение Steam по логину без очереди — мгновенное зачисление!',act:'steam'},
+    {bg:'linear-gradient(90deg,#1e3a8a,#ea580c)',title:'С Новым Годом! +100 ₽ за регистрацию QIWI Кошелька',sub:'Откройте новый кошелёк за 10 секунд прямо на экране',caption:'Дарим +100 ₽ каждому новому пользователю VISA QIWI Wallet!',act:'qiwi'}
+  ];
+  let adIdx=0;
+  function showRealAd(idx){
+    adIdx=idx%REAL_ADS.length;
+    const item=REAL_ADS[adIdx],bar=document.querySelector('.real-ad-bar');
+    bar.style.background=item.bg;
+    document.getElementById('ad-hero-text').innerHTML='<div style="font-size:23px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.35)">'+item.title+'</div><div style="font-size:14px;color:#fef08a;font-weight:700">'+item.sub+'</div>';
+    document.getElementById('real-ad-caption').innerText=item.caption;
+    document.getElementById('ad-counter').innerText='РЕКЛАМА QIWI • '+(adIdx+1)+' / '+REAL_ADS.length;
+  }
+  showRealAd(0);
+  setInterval(()=>showRealAd(adIdx+1),4500);
+  function clickTopPromo(){if(state.broken)return;const act=REAL_ADS[adIdx].act;if(act==='qiwi')openQiwiLogin();else if(act==='steam')startProvider('Steam','nick');else openCatalog('mobile');}
+
+  let audioCtx=null,musicOn=true,musicStarted=false,musicTimer=null,melodyStep=0;
+  function getAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+  const XMAS_MELODY=[
+    {bass:130.81,notes:[[329.63,0],[329.63,.35],[329.63,.7]]},
+    {bass:130.81,notes:[[329.63,0],[329.63,.35],[329.63,.7]]},
+    {bass:174.61,notes:[[329.63,0],[392.00,.35],[261.63,.7],[293.66,1.05]]},
+    {bass:196.00,notes:[[329.63,0],[293.66,.55],[261.63,1.0]]}
+  ];
+  function playAmbientStep(){
+    if(!musicOn)return;const ctx=getAudio();if(!ctx)return;const now=ctx.currentTime,bar=XMAS_MELODY[melodyStep%XMAS_MELODY.length];melodyStep++;
+    const flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.setValueAtTime(920,now);flt.connect(ctx.destination);
+    const bo=ctx.createOscillator(),bg=ctx.createGain();bo.type='sine';bo.frequency.setValueAtTime(bar.bass,now);
+    bg.gain.setValueAtTime(.0001,now);bg.gain.linearRampToValueAtTime(.04,now+.15);bg.gain.exponentialRampToValueAtTime(.0001,now+1.5);
+    bo.connect(bg);bg.connect(flt);bo.start(now);bo.stop(now+1.55);
+    bar.notes.forEach(([f,off])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(),t=now+off;o.type='sine';o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.042,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.75);
+      o.connect(g);g.connect(flt);o.start(t);o.stop(t+.8);
+    });
+  }
+  function autoStartMusic(){if(!musicStarted){musicStarted=true;getAudio();if(musicOn){playAmbientStep();musicTimer=setInterval(playAmbientStep,1650);}}}
+  function toggleMusic(e){e.stopPropagation();musicOn=!musicOn;const b=document.getElementById('music-toggle');if(musicOn){b.innerText='♪ Музыка: ВКЛ';b.classList.add('on');if(!musicTimer){playAmbientStep();musicTimer=setInterval(playAmbientStep,1650);}}else{b.innerText='♪ Музыка: ВЫКЛ';b.classList.remove('on');if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}}
+  function playSound(t){
+    try{const ctx=getAudio();if(!ctx)return;const now=ctx.currentTime;
+      if(t==='click'||t==='back'){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(t==='back'?540:880,now);g.gain.setValueAtTime(.11,now);g.gain.exponentialRampToValueAtTime(.001,now+.055);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+.055);}
+      else if(t==='bill'){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(140,now);o.frequency.linearRampToValueAtTime(210,now+.16);g.gain.setValueAtTime(.14,now);g.gain.exponentialRampToValueAtTime(.001,now+.32);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+.32);}
+      else if(t==='sms'){[1046,1318].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f,now+i*.1);g.gain.setValueAtTime(.12,now+i*.1);g.gain.exponentialRampToValueAtTime(.001,now+i*.1+.18);o.connect(g);g.connect(ctx.destination);o.start(now+i*.1);o.stop(now+i*.1+.18);});}
+      else if(t==='error'){[220,165].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,now+i*.18);g.gain.setValueAtTime(.16,now+i*.18);g.gain.exponentialRampToValueAtTime(.001,now+i*.18+.22);o.connect(g);g.connect(ctx.destination);o.start(now+i*.18);o.stop(now+i*.18+.22);});}
+      else if(t==='card_ready'){[980,1240].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f,now+i*.11);g.gain.setValueAtTime(.12,now+i*.11);g.gain.exponentialRampToValueAtTime(.001,now+i*.11+.08);o.connect(g);g.connect(ctx.destination);o.start(now+i*.11);o.stop(now+i*.11+.08);});}
+      else if(t==='success'){[523,659,784,1046].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,now+i*.1);g.gain.setValueAtTime(.14,now+i*.1);g.gain.exponentialRampToValueAtTime(.001,now+i*.1+.3);o.connect(g);g.connect(ctx.destination);o.start(now+i*.1);o.stop(now+i*.1+.3);});}
+    }catch(e){}
+  }
+  function buildNumPad(id,onD,onC,onB){const el=document.getElementById(id);['1','2','3','4','5','6','7','8','9','СТЕРЕТЬ','0','←'].forEach(k=>{const b=document.createElement('button');b.className='pad-btn';b.innerText=k;if(k==='СТЕРЕТЬ'){b.style.fontSize='19px';b.style.color='#c62828';b.onclick=onC;}else if(k==='←')b.onclick=onB;else b.onclick=()=>onD(k);el.appendChild(b);});}
+  function initDob(){const dd=document.getElementById('dob-day'),dy=document.getElementById('dob-year');for(let i=1;i<=31;i++){const v=String(i).padStart(2,'0');dd.innerHTML+='<option value="'+v+'">'+v+'</option>';}for(let y=2012;y>=1950;y--){dy.innerHTML+='<option value="'+y+'">'+y+'</option>';}}
+  function makeIcon(bg,fg,lbl,sh){
+    if(sh==='mts')return'<svg width="48" height="48" viewBox="0 0 60 60"><rect width="60" height="60" rx="16" fill="#e30611"/><ellipse cx="30" cy="30" rx="14" ry="19" fill="#fff"/></svg>';
+    if(sh==='bee')return'<svg width="48" height="48" viewBox="0 0 60 60"><rect width="60" height="60" rx="16" fill="#18181b"/><circle cx="30" cy="30" r="20" fill="#ffb800"/><rect x="10" y="21" width="40" height="6" fill="#18181b"/><rect x="10" y="33" width="40" height="6" fill="#18181b"/></svg>';
+    if(sh==='sber')return'<svg width="48" height="48" viewBox="0 0 60 60"><rect width="60" height="60" rx="16" fill="#16a34a"/><circle cx="30" cy="30" r="17" stroke="#fff" stroke-width="4" fill="none"/><polyline points="22,30 29,36 42,22" stroke="#fff" stroke-width="4" fill="none"/></svg>';
+    if(sh==='steam')return'<svg width="48" height="48" viewBox="0 0 60 60"><rect width="60" height="60" rx="16" fill="#0f172a"/><circle cx="36" cy="24" r="10" stroke="#38bdf8" stroke-width="4" fill="none"/><circle cx="22" cy="38" r="7" fill="#38bdf8"/><line x1="25" y1="34" x2="32" y2="28" stroke="#38bdf8" stroke-width="5"/></svg>';
+    return'<svg width="48" height="48" viewBox="0 0 60 60"><rect width="60" height="60" rx="16" fill="'+bg+'"/><rect x="3" y="3" width="54" height="24" rx="13" fill="rgba(255,255,255,0.16)"/><text x="30" y="37" fill="'+fg+'" font-size="15" font-weight="900" text-anchor="middle">'+lbl+'</text></svg>';
+  }
+  const CATALOG={
+    mobile:[
+      {name:'МТС',icon:makeIcon('#e30611','#fff','МТС','mts'),mode:'phone'},{name:'Билайн',icon:makeIcon('#111','#fff','Bee','bee'),mode:'phone'},
+      {name:'МегаФон',icon:makeIcon('#00b956','#fff','MF'),mode:'phone'},{name:'Tele2 / t2',icon:makeIcon('#111827','#fff','T2'),mode:'phone'},
+      {name:'Yota',icon:makeIcon('#00aeef','#fff','YOTA'),mode:'phone'},{name:'Т-Мобайл',icon:makeIcon('#ffdd2d','#111','Т'),mode:'phone'},
+      {name:'Ростелеком',icon:makeIcon('#7700ff','#fff','РТК'),mode:'phone'},{name:'СберМобайл',icon:makeIcon('#21a038','#fff','СБЕР','sber'),mode:'phone'},
+      {name:'Газпромбанк Моб',icon:makeIcon('#004b87','#fff','ГПБ'),mode:'phone'},{name:'ВТБ Мобайл',icon:makeIcon('#002882','#fff','ВТБ'),mode:'phone'}
+    ],
+    games:[
+      {name:'Steam',icon:makeIcon('#171a21','#fff','STM','steam'),mode:'nick'},{name:'Roblox',icon:makeIcon('#1f2937','#fff','RBX'),mode:'nick'},
+      {name:'PlayStation',icon:makeIcon('#00439c','#fff','PSN'),mode:'nick'},{name:'Xbox Live',icon:makeIcon('#107c10','#fff','XBOX'),mode:'nick'},
+      {name:'VK Play',icon:makeIcon('#0077ff','#fff','VK'),mode:'nick'},{name:'Discord Nitro',icon:makeIcon('#5865f2','#fff','DS'),mode:'nick'},
+      {name:'Мир Танков',icon:makeIcon('#991b1b','#fbbf24','WoT'),mode:'nick'},{name:'Genshin Impact',icon:makeIcon('#2563eb','#fff','GI'),mode:'nick'},
+      {name:'Brawl Stars',icon:makeIcon('#f59e0b','#111','BS'),mode:'nick'},{name:'PUBG Mobile',icon:makeIcon('#d97706','#fff','PUBG'),mode:'nick'}
+    ],
+    inet:[
+      {name:'Ростелеком',icon:makeIcon('#7700ff','#fff','РТК'),mode:'account'},{name:'Дом.ру',icon:makeIcon('#e11d48','#fff','ДОМ'),mode:'account'},
+      {name:'МТС Дом',icon:makeIcon('#e30611','#fff','МТС','mts'),mode:'account'},{name:'Билайн Дом',icon:makeIcon('#111','#fff','Bee','bee'),mode:'account'},
+      {name:'МегаФон Дом',icon:makeIcon('#00b956','#fff','MF'),mode:'account'},{name:'Триколор ТВ',icon:makeIcon('#0284c7','#fff','ТВ'),mode:'account'},
+      {name:'НТВ-ПЛЮС',icon:makeIcon('#16a34a','#fff','НТВ+'),mode:'account'},{name:'МГТС',icon:makeIcon('#dc2626','#fff','МГТС'),mode:'account'}
+    ],
+    banks:[
+      {name:'Сбербанк',icon:makeIcon('#21a038','#fff','СБЕР','sber'),mode:'account'},{name:'Т-Банк',icon:makeIcon('#ffdd2d','#111','Т'),mode:'account'},
+      {name:'ВТБ',icon:makeIcon('#002882','#fff','ВТБ'),mode:'account'},{name:'Альфа-Банк',icon:makeIcon('#ef3124','#fff','А'),mode:'account'},
+      {name:'Газпромбанк',icon:makeIcon('#004b87','#fff','ГПБ'),mode:'account'},{name:'Совкомбанк',icon:makeIcon('#2563eb','#fff','СКБ'),mode:'account'},
+      {name:'Райффайзен',icon:makeIcon('#eab308','#111','РФБ'),mode:'account'},{name:'ОТП Банк',icon:makeIcon('#15803d','#fff','ОТП'),mode:'account'},
+      {name:'Хоум Банк',icon:makeIcon('#be123c','#fff','ХКБ'),mode:'account'},{name:'Почта Банк',icon:makeIcon('#1d4ed8','#fff','ПБ'),mode:'account'}
+    ],
+    jkh:[
+      {name:'Госуслуги',icon:makeIcon('#0055a5','#fff','ГУ'),mode:'account'},{name:'Штрафы ГИБДД',icon:makeIcon('#1e3a8a','#fff','ДПС'),mode:'account'},
+      {name:'ФНС Налоги',icon:makeIcon('#0369a1','#fff','ФНС'),mode:'account'},{name:'Мосэнергосбыт',icon:makeIcon('#ea580c','#fff','МЭС'),mode:'account'},
+      {name:'ЕИРЦ ЖКХ',icon:makeIcon('#0284c7','#fff','ЖКХ'),mode:'account'},{name:'Газпром Межрегион',icon:makeIcon('#004b87','#fff','ГАЗ'),mode:'account'},
+      {name:'Водоканал',icon:makeIcon('#0ea5e9','#fff','ВОДА'),mode:'account'},{name:'Капремонт',icon:makeIcon('#475569','#fff','КАП'),mode:'account'}
+    ],
+    wallets:[
+      {name:'VISA QIWI Wallet',icon:makeIcon('#ff8c00','#fff','QIWI'),mode:'phone'},{name:'ЮMoney (Яндекс)',icon:makeIcon('#7c3aed','#fff','ЮM'),mode:'account'},
+      {name:'WebMoney',icon:makeIcon('#0284c7','#fff','WM'),mode:'account'},{name:'Payeer',icon:makeIcon('#2563eb','#fff','P'),mode:'account'},
+      {name:'Ozon Карта',icon:makeIcon('#005bff','#fff','OZON'),mode:'phone'},{name:'WB Кошелёк',icon:makeIcon('#cb11ab','#fff','WB'),mode:'phone'}
+    ],
+    media:[
+      {name:'ВКонтакте (Голоса)',icon:makeIcon('#0077ff','#fff','VK'),mode:'nick'},{name:'Одноклассники (ОК)',icon:makeIcon('#f97316','#fff','ОК'),mode:'nick'},
+      {name:'Telegram Stars',icon:makeIcon('#0ea5e9','#fff','TG'),mode:'nick'},{name:'Яндекс Плюс',icon:makeIcon('#fc3f1d','#fff','Я+'),mode:'nick'},
+      {name:'Кинопоиск',icon:makeIcon('#ea580c','#fff','КП'),mode:'nick'},{name:'Иви (ivi)',icon:makeIcon('#e11d48','#fff','ivi'),mode:'phone'},
+      {name:'Okko Кино',icon:makeIcon('#6d28d9','#fff','Okko'),mode:'phone'},{name:'Wink ТВ',icon:makeIcon('#f59e0b','#111','Wink'),mode:'phone'}
+    ],
+    market:[
+      {name:'Ozon',icon:makeIcon('#005bff','#fff','OZON'),mode:'phone'},{name:'Wildberries',icon:makeIcon('#cb11ab','#fff','WB'),mode:'phone'},
+      {name:'Яндекс Маркет',icon:makeIcon('#facc15','#111','ЯМ'),mode:'phone'},{name:'Avito (Авито)',icon:makeIcon('#16a34a','#fff','АВТ'),mode:'phone'},
+      {name:'Яндекс Go Такси',icon:makeIcon('#eab308','#111','GO'),mode:'phone'},{name:'Литрес Книги',icon:makeIcon('#f97316','#fff','ЛР'),mode:'nick'}
+    ],
+    travel:[
+      {name:'Карта Тройка',icon:makeIcon('#dc2626','#fff','ТРЙ'),mode:'account'},{name:'Подорожник СПб',icon:makeIcon('#15803d','#fff','ПДР'),mode:'account'},
+      {name:'Стрелка МО',icon:makeIcon('#0284c7','#fff','СТР'),mode:'account'},{name:'РЖД Билеты',icon:makeIcon('#b91c1c','#fff','РЖД'),mode:'account'},
+      {name:'Аэрофлот',icon:makeIcon('#1e3a8a','#fff','АФЛ'),mode:'account'},{name:'Автодор (Платные)',icon:makeIcon('#0369a1','#fff','М-11'),mode:'account'}
+    ]
+  };
+
+  let state=JSON.parse(localStorage.getItem('qiwi_pos_v2011_full'))||{tx:0,total:0,cashBox:0,broken:false,walletPhone:'9005553535',walletOwner:'Владелец QIWI',walletDob:'01.01.2000',walletBal:500,hist:[{t:'Пополнение с карты',v:'+500 ₽'}]};
+  let step='main',srv='',inputMode='phone',rawVal='',rawAmt='',smsVal='',smsGen='4829',payMethod='card',cashIns=0,taps=0,qiwiFlow='cabinet',cardTimer=null,connTimer=null;
+  buildNumPad('num-pad',press,clr,bsp);buildNumPad('amt-pad',pressAmt,clrAmt,bspAmt);buildNumPad('sms-pad',pressSms,clrSms,bspSms);initDob();
+  function updateDateTime(){const now=new Date(),m=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],d=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],t=now.toTimeString().slice(0,5);document.getElementById('clock').innerText=t;document.getElementById('phone-clock').innerText=t;document.getElementById('date-str').innerText=now.getDate()+' '+m[now.getMonth()];document.getElementById('day-str').innerText=d[now.getDay()];}
+  setInterval(updateDateTime,1000);updateDateTime();
+      const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f5f7927a63f3294dabe39';
+  const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
+  function save(){
+    localStorage.setItem('qiwi_pos_v2011_full',JSON.stringify(state));
+    fetch(JB_URL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':JB_KEY},body:JSON.stringify(state)}).catch(()=>{});
+  }
+  setInterval(()=>{
+    fetch(JB_URL + '/latest',{headers:{'X-Master-Key':JB_KEY}}).then(r=>r.json()).then(res=>{
+      const srvSt = res.record;
+      if(srvSt && JSON.stringify(srvSt)!==JSON.stringify(state)){
+        const wasBroken=state.broken;
+        state=srvSt;
+        localStorage.setItem('qiwi_pos_v2011_full',JSON.stringify(state));
+        if(state.broken && step!=='broken' && step!=='admin') go('broken');
+        if(!state.broken && wasBroken) go('main');
+        if(step==='qiwi') renderQiwiCabinet(false);
+      }
+    }).catch(()=>{});
+  },2500);
+  function clearTimers(){if(cardTimer){clearInterval(cardTimer);cardTimer=null;}if(connTimer){clearInterval(connTimer);connTimer=null;}}
+  function go(name){
+    clearTimers();if(state.broken && name!=='admin') name='broken';step=name;
+    document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+    document.getElementById('s-'+name).classList.add('active');
+    document.getElementById('btn-back').style.visibility=(name==='main'||name==='receipt'||name==='broken')?'hidden':'visible';
+    const showNext=(name==='input'||name==='regfio'||name==='regdob'||name==='sms'||name==='amount'||name==='cash'||name==='receipt');
+    document.getElementById('btn-next').style.visibility=showNext?'visible':'hidden';
+    document.getElementById('btn-next').innerText=(name==='cash')?'ОПЛАТИТЬ ✓':(name==='receipt'?'НА ГЛАВНУЮ':'ВПЕРЁД →');
+  }
+  if(state.broken) go('broken');
+
+  function openQiwiLogin(){playSound('click');qiwiFlow='login';srv='VISA QIWI WALLET';inputMode='phone';rawVal='';document.getElementById('inp-title').innerText='VISA QIWI Wallet — введите ваш номер телефона:';document.getElementById('num-wrap').style.display='flex';document.getElementById('nick-wrap').style.display='none';renderInput();go('input');}
+  function startRegFio(){playSound('click');const inp=document.getElementById('fio-input');inp.value='';go('regfio');setTimeout(()=>inp.focus(),50);}
+  function startWelcomeConnect(){
+    playSound('click');const dob=document.getElementById('dob-day').value+'.'+document.getElementById('dob-month').value+'.'+document.getElementById('dob-year').value;
+    state.walletOwner=document.getElementById('fio-input').value.trim();state.walletDob=dob;state.walletBal=100;state.hist=[{t:'Новогодний бонус при регистрации',v:'+100 ₽'}];save();
+    go('welcome');document.getElementById('btn-back').style.visibility='hidden';document.getElementById('welc-spin').style.display='block';document.getElementById('welc-done').style.display='none';
+    const bar=document.getElementById('welc-bar'),st=document.getElementById('welc-st');bar.style.width='15%';
+    const steps=[{p:'45%',t:'Проверка анкетных данных...'},{p:'80%',t:'Открытие счёта VISA QIWI Wallet...'},{p:'100%',t:'Аккаунт успешно зарегистрирован!'}];
+    let i=0;connTimer=setInterval(()=>{if(i<steps.length){bar.style.width=steps[i].p;st.innerText=steps[i].t;playSound('click');i++;}else{clearInterval(connTimer);connTimer=null;playSound('success');document.getElementById('welc-spin').style.display='none';document.getElementById('welc-done').style.display='block';document.getElementById('welc-title').innerText='Добро пожаловать в семью QIWI, '+state.walletOwner+'!';}},850);
+  }
+  function openSmsPhone(){playSound('sms');smsVal='';smsGen=String(Math.floor(1000+Math.random()*9000));document.getElementById('phone-num-lbl').innerText=formatPhone(state.walletPhone);document.getElementById('sms-code-show').innerText=smsGen;renderSms();go('sms');}
+  function renderSms(){let m='';for(let i=0;i<4;i++)m+=(i<smsVal.length?smsVal[i]:'_')+(i<3?' ':'');document.getElementById('sms-val').innerText=m;}
+  function pressSms(k){playSound('click');if(smsVal.length<4){smsVal+=k;renderSms();if(smsVal.length===4&&smsVal===smsGen)setTimeout(()=>renderQiwiCabinet(false),250);}}
+  function clrSms(){playSound('back');smsVal='';renderSms();}
+  function bspSms(){playSound('back');smsVal=smsVal.slice(0,-1);renderSms();}
+  function renderQiwiCabinet(isPay){document.getElementById('qw-owner-lbl').innerText='ВЛАДЕЛЕЦ: '+state.walletOwner.toUpperCase()+' • Д.Р.: '+state.walletDob;document.getElementById('qw-phone-lbl').innerText=formatPhone(state.walletPhone);document.getElementById('qw-bal-lbl').innerText=state.walletBal+' ₽';const b=document.getElementById('qw-pay-banner');if(isPay){b.style.display='flex';document.getElementById('qw-bill-desc').innerText=srv+' ('+getTarget()+') • '+parseInt(rawAmt||'0',10)+' ₽';}else b.style.display='none';const l=document.getElementById('qw-hist-list');l.innerHTML='';state.hist.slice(0,6).forEach(h=>{l.innerHTML+='<div class="qw-hist-row"><span>'+h.t+'</span><b>'+h.v+'</b></div>';});go('qiwi');}
+  function topupThisQiwi(){playSound('click');qiwiFlow='topup';srv='VISA QIWI WALLET';inputMode='phone';rawVal=state.walletPhone;rawAmt='';renderAmt();go('amount');}
+  function payFromQiwiBalance(){const sum=parseInt(rawAmt||'0',10);if(state.walletBal<sum){startFakeConnect(true);return;}state.walletBal-=sum;state.hist.unshift({t:'Оплата: '+srv,v:'-'+sum+' ₽'});save();startFakeConnect(false);}
+  function openCatalog(cat){playSound('click');qiwiFlow='service';switchCat(cat);go('services');}
+  function switchCat(cat){playSound('click');document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));document.getElementById('tab-'+cat).classList.add('active');const g=document.getElementById('prov-grid');g.innerHTML='';CATALOG[cat].forEach(p=>{const el=document.createElement('div');el.className='prov-card';el.innerHTML='<div class="prov-icon">'+p.icon+'</div><div class="prov-name">'+p.name+'</div>';el.onclick=()=>startProvider(p.name,p.mode);g.appendChild(el);});}
+  function startProvider(name,mode){playSound('click');qiwiFlow='service';srv=name;inputMode=mode;rawVal='';rawAmt='';if(mode==='nick'){document.getElementById('inp-title').innerText=name+' — введите никнейм (логин):';document.getElementById('num-wrap').style.display='none';document.getElementById('nick-wrap').style.display='flex';const ni=document.getElementById('nick-input');ni.value='';go('input');setTimeout(()=>ni.focus(),50);return;}document.getElementById('inp-title').innerText=mode==='phone'?(name+' — введите номер телефона:'):(name+' — введите номер счёта:');document.getElementById('num-wrap').style.display='flex';document.getElementById('nick-wrap').style.display='none';renderInput();go('input');}
+  function formatPhone(d){const s=d.padEnd(10,'_');return '+7 ('+s.slice(0,3)+') '+s.slice(3,6)+'-'+s.slice(6,8)+'-'+s.slice(8,10);}
+  function renderInput(){document.getElementById('acc-val').innerText=inputMode==='phone'?formatPhone(rawVal):(rawVal||'____________');}
+  function press(k){playSound('click');const max=inputMode==='phone'?10:20;if(rawVal.length<max){rawVal+=k;renderInput();}}
+  function clr(){playSound('back');rawVal='';renderInput();}
+  function bsp(){playSound('back');rawVal=rawVal.slice(0,-1);renderInput();}
+  function renderAmt(){document.getElementById('amt-val').innerText=parseInt(rawAmt||'0',10)+' ₽';}
+  function pressAmt(k){playSound('click');if(rawAmt.length<6){rawAmt=(rawAmt==='0')?k:rawAmt+k;renderAmt();}}
+  function clrAmt(){playSound('back');rawAmt='';renderAmt();}
+  function bspAmt(){playSound('back');rawAmt=rawAmt.slice(0,-1);renderAmt();}
+  function getTarget(){return inputMode==='phone'?formatPhone(rawVal):rawVal;}
+  function chooseMethod(m){playSound('click');payMethod=m;const sum=parseInt(rawAmt||'0',10);if(m==='card')startPosWait();else if(m==='cash'){cashIns=0;document.getElementById('c-srv').innerText=srv;document.getElementById('c-acc').innerText=getTarget();document.getElementById('c-need').innerText=sum;document.getElementById('c-ins').innerText=0;go('cash');}else if(m==='qiwi')renderQiwiCabinet(true);}
+  function insertCashBill(v){playSound('bill');cashIns+=v;state.cashBox+=v;save();document.getElementById('c-ins').innerText=cashIns;}
+  function startPosWait(){
+    const sum=parseInt(rawAmt||'0',10),box=document.getElementById('pay-box');box.style.borderColor='#0284c7';
+    document.getElementById('pay-mode-lbl').innerText='Оплата через внешний POS-терминал';document.getElementById('pay-target').innerText=srv+' • '+getTarget()+' • '+sum+' ₽';
+    document.getElementById('nfc-waiting').style.display='block';document.getElementById('nfc-done').style.display='none';document.getElementById('nfc-connecting').style.display='none';document.getElementById('nfc-declined').style.display='none';
+    let sec=5;document.getElementById('wait-timer').innerText='Пожалуйста, подождите... ('+sec+' сек.)';go('pay');
+    cardTimer=setInterval(()=>{sec--;if(sec>0)document.getElementById('wait-timer').innerText='Пожалуйста, подождите... ('+sec+' сек.)';else{clearInterval(cardTimer);cardTimer=null;playSound('card_ready');document.getElementById('nfc-waiting').style.display='none';document.getElementById('nfc-done').style.display='block';}},1000);
+  }
+  function startFakeConnect(insufficient){
+    playSound('click');const sum=(payMethod==='cash')?cashIns:parseInt(rawAmt||'0',10),mn={card:'Оплата картой (POS)',cash:'Оплата наличными',qiwi:'Оплата с QIWI Wallet'},box=document.getElementById('pay-box');box.style.borderColor='#0284c7';
+    document.getElementById('pay-mode-lbl').innerText=mn[payMethod];document.getElementById('pay-target').innerText=srv+' • '+getTarget()+' • '+sum+' ₽';go('pay');
+    document.getElementById('btn-back').style.visibility='hidden';document.getElementById('nfc-waiting').style.display='none';document.getElementById('nfc-done').style.display='none';document.getElementById('nfc-declined').style.display='none';document.getElementById('nfc-connecting').style.display='block';
+    const bar=document.getElementById('conn-bar'),st=document.getElementById('conn-status'),sub=document.getElementById('conn-sub');bar.style.width='10%';
+    const stages=[{pct:'35%',title:'Соединение с сервером QIWI...',desc:'Установка защищённого канала...'},{pct:'70%',title:'Проверка баланса и транзакции...',desc:'Запрос в процессинг...'},{pct:'100%',title:insufficient?'Ошибка авторизации!':'Платёж подтверждён!',desc:insufficient?'Отказ сервера...':'Печать квитанции...'}];
+    let idx=0;connTimer=setInterval(()=>{if(idx<stages.length){bar.style.width=stages[idx].pct;st.innerText=stages[idx].title;sub.innerText=stages[idx].desc;playSound('click');idx++;}else{clearInterval(connTimer);connTimer=null;if(insufficient){playSound('error');box.style.borderColor='#dc2626';document.getElementById('btn-back').style.visibility='visible';document.getElementById('nfc-connecting').style.display='none';document.getElementById('nfc-declined').style.display='block';document.getElementById('decl-sub').innerText='На счёте QIWI: '+state.walletBal+' ₽ • Требуется: '+sum+' ₽';}else showReceipt();}},900);
+  }
+  function showReceipt(){
+    playSound('success');const sum=(payMethod==='cash')?cashIns:parseInt(rawAmt||'0',10);
+    if(srv==='VISA QIWI WALLET'){state.walletBal+=sum;state.hist.unshift({t:'Пополнение ('+(payMethod==='cash'?'Наличные':'Карта')+')',v:'+'+sum+' ₽'});}
+    const ln=inputMode==='nick'?'НИК / ЛОГИН':'НОМЕР',pl={card:'БАНКОВСКАЯ КАРТА (POS)',cash:'НАЛИЧНЫЕ (CASHCODE)',qiwi:'VISA QIWI КОШЕЛЁК'};
+    state.tx++;state.total+=sum;save();
+    document.getElementById('rcp-text').innerHTML='<div style="text-align:center;font-weight:bold">VISA QIWI WALLET</div><div style="text-align:center;font-size:12px">КВИТАНЦИЯ №'+state.tx+' • АВТОМАТ 9482011</div>--------------------------------------<br>ДАТА: '+new Date().toLocaleString()+'<br>СЕРВИС: '+srv+'<br>'+ln+': '+getTarget()+'<br>СУММА: '+sum+'.00 руб.<br>СПОСОБ: '+pl[payMethod]+'<br>КОД АВТОРИЗАЦИИ: #'+Math.floor(100000+Math.random()*900000)+'<br>--------------------------------------<br><div style="text-align:center;font-weight:bold;font-size:17px">СТАТУС: ОПЛАЧЕНО УСПЕШНО</div>';
+    go('receipt');
+  }
+  function openInfo(){playSound('click');go('info');}
+  function renderAdmin(){
+    document.getElementById('adm-tx').innerText=state.tx;document.getElementById('adm-cash').innerText=state.cashBox;document.getElementById('adm-sum').innerText=state.total;
+    const st=document.getElementById('adm-state-lbl'),btn=document.getElementById('adm-toggle-btn');
+    if(state.broken){st.innerText='НЕ РАБОТАЕТ (ОТКЛЮЧЁН)';st.style.color='#dc2626';btn.innerText='Включить терминал ✓';btn.className='nav-btn btn-green';}
+    else{st.innerText='РАБОТАЕТ (В СЕТИ)';st.style.color='#16a34a';btn.innerText='Терминал НЕ РАБОТАЕТ';btn.className='nav-btn btn-red';}
+  }
+  function toggleBrokenMode(){state.broken=!state.broken;save();renderAdmin();if(state.broken){playSound('error');go('broken');}else{playSound('success');go('main');}}
+  function secretTap(){playSound('click');taps++;if(taps>=5){taps=0;if(prompt('ПИН-код владельца (1234):')==='1234'){renderAdmin();go('admin');}}}
+  function doCollectCash(){state.cashBox=0;save();document.getElementById('adm-cash').innerText=0;playSound('bill');}
+  function doResetStats(){state={tx:0,total:0,cashBox:0,broken:false,walletPhone:'9005553535',walletOwner:'Владелец QIWI',walletDob:'01.01.2000',walletBal:500,hist:[{t:'Пополнение с карты',v:'+500 ₽'}]};save();renderAdmin();playSound('back');}
+  function prev(){playSound('back');if(step==='services'||step==='info'||step==='admin')go('main');else if(step==='input')go(qiwiFlow==='login'?'main':'services');else if(step==='authchoice')go('input');else if(step==='regfio'||step==='sms')go('authchoice');else if(step==='regdob')go('regfio');else if(step==='amount')go(qiwiFlow==='topup'?'qiwi':'input');else if(step==='method')go('amount');else if(step==='qiwi')go(qiwiFlow==='login'?'main':'method');else if(step==='cash'||step==='pay')go('method');}
+  function next(){
+    playSound('click');
+    if(step==='input'){
+      if(inputMode==='nick')rawVal=document.getElementById('nick-input').value.trim();
+      const valid=(inputMode==='phone'&&rawVal.length===10)||(inputMode!=='phone'&&rawVal.length>=3);
+      if(valid){if(qiwiFlow==='login'){state.walletPhone=rawVal;save();document.getElementById('auth-phone-title').innerText='Номер: '+formatPhone(rawVal)+' — выберите действие:';go('authchoice');}else{rawAmt='';renderAmt();go('amount');}}
+    }else if(step==='regfio'){if(document.getElementById('fio-input').value.trim().length>=3)go('regdob');}
+    else if(step==='regdob'){startWelcomeConnect();}
+    else if(step==='sms'){if(smsVal===smsGen)renderQiwiCabinet(false);else{playSound('error');clrSms();}}
+    else if(step==='amount'){const sum=parseInt(rawAmt||'0',10);if(sum>0){document.getElementById('method-subtitle').innerText='Сумма к оплате: '+sum+' ₽ — выберите способ оплаты:';document.getElementById('method-qiwi-card').style.display=(srv==='VISA QIWI WALLET')?'none':'flex';go('method');}}
+    else if(step==='cash'){const need=parseInt(rawAmt||'0',10);if(cashIns>=need&&cashIns>0)startFakeConnect(false);}
+    else if(step==='receipt')go('main');
+  }
+  function enterFullScreen() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (el.requestFullscreen) { el.requestFullscreen().catch(()=>{}); }
+      else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
+    }
+  }
+  document.addEventListener('click', enterFullScreen);
+  document.addEventListener('touchstart', enterFullScreen, { passive: true });
+</script>
+</body>
+</html>
+
+
+<style id="force-a4-print">
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body { width: 100% !important; height: 100% !important; background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #rcp-text, #rcp-text *, #k-print-area, #k-print-area * {
+    visibility: visible !important;
+    font-family: 'Courier New', monospace !important;
+    font-size: 22pt !important;
+    line-height: 1.8 !important;
+  }
+  #rcp-text, #k-print-area {
+    display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
+    width: 100% !important; min-height: 95vh !important; padding: 15mm !important;
+    border: 3pt dashed #000 !important; border-radius: 12pt !important;
+    background: #fff !important; color: #000 !important; box-sizing: border-box !important;
+  }
+  #rcp-text div, #k-print-area div {
+    font-size: 26pt !important; font-weight: bold !important; margin: 12pt 0 !important;
+  }
+}
+</style>
