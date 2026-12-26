@@ -263,7 +263,7 @@
     }
     #rcp-text div, #k-print-area div { font-size: 32px !important; margin: 14px 0 !important; }
   }
-  .info-circle-wrap { position: relative !important; z-index: 50 !important; cursor: pointer !important; }
+  .info-circle-wrap { position: relative !important; z-index: 99 !important; cursor: pointer !important; }
 </style>
 </head>
 <body onclick="autoStartMusic()">
@@ -659,57 +659,16 @@
   buildNumPad('num-pad',press,clr,bsp);buildNumPad('amt-pad',pressAmt,clrAmt,bspAmt);buildNumPad('sms-pad',pressSms,clrSms,bspSms);initDob();
   function updateDateTime(){const now=new Date(),m=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],d=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],t=now.toTimeString().slice(0,5);document.getElementById('clock').innerText=t;document.getElementById('phone-clock').innerText=t;document.getElementById('date-str').innerText=now.getDate()+' '+m[now.getMonth()];document.getElementById('day-str').innerText=d[now.getDay()];}
   setInterval(updateDateTime,1000);updateDateTime();
-      const JB_API = 'https://api.jsonbin.io/v3/b';
-  const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
-  const MY_MAIN_BIN = '6b2f5f7927a63f3294dabe39';
-  const urlP = new URLSearchParams(window.location.search);
-  let termId = urlP.get('id') || localStorage.getItem('qiwi_my_term_id');
-  if (!termId) {
-    termId = String(Math.floor(1000000 + Math.random() * 8999999));
-    localStorage.setItem('qiwi_my_term_id', termId);
+    function save(){
+    localStorage.setItem('qiwi_pos_v2011_full',JSON.stringify(state));
+    fetch('/api/state',{method:'POST',body:JSON.stringify(state)}).catch(()=>{});
   }
-  let binMap = JSON.parse(localStorage.getItem('qiwi_bin_map') || '{}');
-  if (!binMap['9482011'] && MY_MAIN_BIN) { binMap['9482011'] = MY_MAIN_BIN; }
-
-  async function ensureBin() {
-    if (binMap[termId]) return binMap[termId];
-    try {
-      const r = await fetch(JB_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY, 'X-Bin-Name': 'QIWI_' + termId },
-        body: JSON.stringify(state)
-      });
-      const d = await r.json();
-      if (d && d.metadata && d.metadata.id) {
-        binMap[termId] = d.metadata.id;
-        localStorage.setItem('qiwi_bin_map', JSON.stringify(binMap));
-        return d.metadata.id;
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  function save(){
-    localStorage.setItem('qiwi_pos_v2011_full', JSON.stringify(state));
-    ensureBin().then(bid => {
-      if (!bid) return;
-      fetch(JB_API + '/' + bid, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY },
-        body: JSON.stringify(state)
-      }).catch(()=>{});
-    });
-  }
-
   setInterval(()=>{
-    const bid = binMap[termId];
-    if (!bid) { ensureBin(); return; }
-    fetch(JB_API + '/' + bid + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
-      const srvSt = res.record;
-      if(srvSt && JSON.stringify(srvSt)!==JSON.stringify(state)){
+    fetch('/api/state').then(r=>r.json()).then(srvSt=>{
+      if(JSON.stringify(srvSt)!==JSON.stringify(state)){
         const wasBroken=state.broken;
         state=srvSt;
-        localStorage.setItem('qiwi_pos_v2011_full', JSON.stringify(state));
+        localStorage.setItem('qiwi_pos_v2011_full',JSON.stringify(state));
         if(state.broken && step!=='broken' && step!=='admin') go('broken');
         if(!state.broken && wasBroken) go('main');
         if(step==='qiwi') renderQiwiCabinet(false);
@@ -784,7 +743,7 @@
     document.getElementById('rcp-text').innerHTML='<div style="text-align:center;font-weight:bold">VISA QIWI WALLET</div><div style="text-align:center;font-size:12px">КВИТАНЦИЯ №'+state.tx+' • АВТОМАТ 9482011</div>--------------------------------------<br>ДАТА: '+new Date().toLocaleString()+'<br>СЕРВИС: '+srv+'<br>'+ln+': '+getTarget()+'<br>СУММА: '+sum+'.00 руб.<br>СПОСОБ: '+pl[payMethod]+'<br>КОД АВТОРИЗАЦИИ: #'+Math.floor(100000+Math.random()*900000)+'<br>--------------------------------------<br><div style="text-align:center;font-weight:bold;font-size:17px">СТАТУС: ОПЛАЧЕНО УСПЕШНО</div>';
     go('receipt');
   }
-  function openInfo(){playSound('click');const el=document.getElementById('info-term-id');if(el)el.innerText=termId+' (ID: '+(binMap[termId]||'создаётся...')+')';go('info');}
+  function openInfo(){playSound('click');go('info');}
   function renderAdmin(){
     document.getElementById('adm-tx').innerText=state.tx;document.getElementById('adm-cash').innerText=state.cashBox;document.getElementById('adm-sum').innerText=state.total;
     const st=document.getElementById('adm-state-lbl'),btn=document.getElementById('adm-toggle-btn');
@@ -818,6 +777,73 @@
   }
   document.addEventListener('click', enterFullScreen);
   document.addEventListener('touchstart', enterFullScreen, { passive: true });
+
+  // === ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ JSONBIN ===
+  const JB_API = 'https://api.jsonbin.io/v3/b';
+  const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
+  const MY_MAIN_BIN = '6b2f624220bef432c745f602';
+  const urlP = new URLSearchParams(window.location.search);
+  let termId = urlP.get('id') || localStorage.getItem('qiwi_my_term_id');
+  if (!termId) {
+    termId = String(Math.floor(1000000 + Math.random() * 8999999));
+    localStorage.setItem('qiwi_my_term_id', termId);
+  }
+  let binMap = JSON.parse(localStorage.getItem('qiwi_bin_map') || '{}');
+  if (!binMap['9482011'] && MY_MAIN_BIN) { binMap['9482011'] = MY_MAIN_BIN; }
+
+  async function ensureBin() {
+    if (binMap[termId]) return binMap[termId];
+    try {
+      const r = await fetch(JB_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY, 'X-Bin-Name': 'QIWI_' + termId },
+        body: JSON.stringify(state)
+      });
+      const d = await r.json();
+      if (d && d.metadata && d.metadata.id) {
+        binMap[termId] = d.metadata.id;
+        localStorage.setItem('qiwi_bin_map', JSON.stringify(binMap));
+        return d.metadata.id;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  const _origSave = save;
+  save = function() {
+    _origSave();
+    ensureBin().then(bid => {
+      if (!bid) return;
+      fetch(JB_API + '/' + bid, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY },
+        body: JSON.stringify(state)
+      }).catch(()=>{});
+    });
+  };
+
+  setInterval(() => {
+    const bid = binMap[termId];
+    if (!bid) { ensureBin(); return; }
+    fetch(JB_API + '/' + bid + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
+      const srvSt = res.record;
+      if(srvSt && JSON.stringify(srvSt)!==JSON.stringify(state)){
+        const wasBroken=state.broken;
+        state=srvSt;
+        localStorage.setItem('qiwi_pos_v2011_full', JSON.stringify(state));
+        if(state.broken && step!=='broken' && step!=='admin') go('broken');
+        if(!state.broken && wasBroken) go('main');
+        if(step==='qiwi') renderQiwiCabinet(false);
+      }
+    }).catch(()=>{});
+  }, 2500);
+
+  const _origOpenInfo = openInfo;
+  openInfo = function() {
+    _origOpenInfo();
+    const el = document.getElementById('info-term-id');
+    if (el) el.innerText = termId + ' (ID: ' + (binMap[termId] || 'создаётся...') + ')';
+  };
 </script>
 </body>
 </html>
@@ -844,5 +870,5 @@
     font-size: 26pt !important; font-weight: bold !important; margin: 12pt 0 !important;
   }
 }
-  .info-circle-wrap { position: relative !important; z-index: 50 !important; cursor: pointer !important; }
+  .info-circle-wrap { position: relative !important; z-index: 99 !important; cursor: pointer !important; }
 </style>
