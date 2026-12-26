@@ -777,82 +777,53 @@
   }
   document.addEventListener('click', enterFullScreen);
   document.addEventListener('touchstart', enterFullScreen, { passive: true });
-
-  // === ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ JSONBIN ===
-  const JB_API = 'https://api.jsonbin.io/v3/b';
+  const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f624220bef432c745f602';
   const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
-  const MY_MAIN_BIN = '6b2f624220bef432c745f602';
-  const urlP = new URLSearchParams(window.location.search);
-  let termId = urlP.get('id') || localStorage.getItem('qiwi_my_term_id');
-  if (!termId) {
-    termId = String(Math.floor(1000000 + Math.random() * 8999999));
-    localStorage.setItem('qiwi_my_term_id', termId);
-  }
-  let binMap = JSON.parse(localStorage.getItem('qiwi_bin_map') || '{}');
-  if (!binMap['9482011'] && MY_MAIN_BIN) { binMap['9482011'] = MY_MAIN_BIN; }
+  let roomCode = localStorage.getItem('qiwi_room_code') || '';
 
-  async function ensureBin() {
-    if (binMap[termId]) return binMap[termId];
-    try {
-      const r = await fetch(JB_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY, 'X-Bin-Name': 'QIWI_' + termId },
-        body: JSON.stringify(state)
-      });
-      const d = await r.json();
-      if (d && d.metadata && d.metadata.id) {
-        binMap[termId] = d.metadata.id;
-        localStorage.setItem('qiwi_bin_map', JSON.stringify(binMap));
-        return d.metadata.id;
-      }
-    } catch (e) {}
-    return null;
+  function setRoomCode() {
+    const c = prompt('Введите ваш секретный код для связи с кассой (например, 7777):', roomCode || '7777');
+    if (c !== null) {
+      roomCode = c.trim();
+      localStorage.setItem('qiwi_room_code', roomCode);
+      updateRoomLabel();
+      if (roomCode) syncFromCloud();
+    }
+  }
+
+  function updateRoomLabel() {
+    const el = document.getElementById('info-room-lbl');
+    if (el) el.innerText = roomCode ? ('Подключён к кассе (Код: ' + roomCode + ')') : 'Автономный режим (нажмите, чтобы связать с кассой)';
   }
 
   const _origSave = save;
   save = function() {
     _origSave();
-    ensureBin().then(bid => {
-      if (!bid) return;
-      fetch(JB_API + '/' + bid, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY },
-        body: JSON.stringify(state)
-      }).catch(()=>{});
-    });
+    if (!roomCode) return;
+    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
+      let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
+      allRooms[roomCode] = state;
+      fetch(JB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY }, body: JSON.stringify({ rooms: allRooms }) }).catch(()=>{});
+    }).catch(()=>{});
   };
 
-  setInterval(() => {
-    const bid = binMap[termId];
-    if (!bid) { ensureBin(); return; }
-    fetch(JB_API + '/' + bid + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
-      const srvSt = res.record;
-      if(srvSt && JSON.stringify(srvSt)!==JSON.stringify(state)){
-        const wasBroken=state.broken;
-        state=srvSt;
+  function syncFromCloud() {
+    if (!roomCode) return;
+    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
+      const allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
+      const srvSt = allRooms[roomCode];
+      if (srvSt && JSON.stringify(srvSt) !== JSON.stringify(state)) {
+        const wasBroken = state.broken;
+        state = srvSt;
         localStorage.setItem('qiwi_pos_v2011_full', JSON.stringify(state));
-        if(state.broken && step!=='broken' && step!=='admin') go('broken');
-        if(!state.broken && wasBroken) go('main');
-        if(step==='qiwi') renderQiwiCabinet(false);
+        if (state.broken && step !== 'broken' && step !== 'admin') go('broken');
+        if (!state.broken && wasBroken) go('main');
+        if (step === 'qiwi') renderQiwiCabinet(false);
       }
     }).catch(()=>{});
-  }, 2500);
-
-  const _origOpenInfo = openInfo;
-  openInfo = function() {
-    _origOpenInfo();
-    const el = document.getElementById('info-term-id');
-    if (el) el.innerText = termId + ' (ID: ' + (binMap[termId] || 'создаётся...') + ')';
-  };
-  function refreshTermInfo() {
-    const el = document.getElementById('info-term-id');
-    if (el) {
-      const bid = (typeof binMap !== 'undefined' && binMap[termId]) ? binMap[termId] : 'создаётся...';
-      el.innerText = termId + ' (ID ячейки: ' + bid + ')';
-    }
   }
-  setInterval(refreshTermInfo, 1000);
-  refreshTermInfo();
+  setInterval(syncFromCloud, 2500);
+  setInterval(updateRoomLabel, 1000);
 </script>
 </body>
 </html>

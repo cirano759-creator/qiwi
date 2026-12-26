@@ -261,50 +261,30 @@
       '----------------------------------<br><div style="text-align:center;font-weight:bold">ФИСКАЛЬНЫЙ ДОКУМЕНТ ЗАКРЫТ</div>';
     window.print();
   }
-
-  // === ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ КАССЫ ===
-  const JB_API = 'https://api.jsonbin.io/v3/b';
+  const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f624220bef432c745f602';
   const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
-  const MY_MAIN_BIN = '6b2f624220bef432c745f602';
-  const urlP = new URLSearchParams(window.location.search);
-  let termId = urlP.get('id') || prompt('Введите номер терминала (указан в кнопке i на экране терминала):', '9482011') || '9482011';
-  const pinKey = 'qiwi_pin_' + termId;
-  let savedPin = localStorage.getItem(pinKey);
-  if (!savedPin) {
-    savedPin = prompt('Придумайте ПИН-код кассира для терминала №' + termId + ':', '1234') || '1234';
-    localStorage.setItem(pinKey, savedPin);
-  } else {
-    const check = prompt('Введите ПИН-код кассира для терминала №' + termId + ':');
-    if (check !== savedPin) {
-      document.body.innerHTML = '<div style="color:#ef4444;font-size:24px;text-align:center;margin-top:20%">НЕВЕРНЫЙ ПИН-КОД</div>';
-      throw new Error('Wrong PIN');
-    }
-  }
-  let binMap = JSON.parse(localStorage.getItem('qiwi_bin_map') || '{}');
-  if (!binMap['9482011'] && MY_MAIN_BIN) { binMap['9482011'] = MY_MAIN_BIN; }
-  let activeBinId = binMap[termId] || (termId === '9482011' ? MY_MAIN_BIN : prompt('Вставьте ID ячейки из кнопки (i) вашего терминала:'));
-  if (activeBinId) { binMap[termId] = activeBinId; localStorage.setItem('qiwi_bin_map', JSON.stringify(binMap)); }
+  let roomCode = localStorage.getItem('qiwi_kassa_room') || prompt('Введите код связи с вашим терминалом (например, 7777):', '7777') || '7777';
+  localStorage.setItem('qiwi_kassa_room', roomCode);
 
   const _origSaveState = saveState;
   saveState = function(st) {
     _origSaveState(st);
-    if (!activeBinId) return;
-    fetch(JB_API + '/' + activeBinId, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY },
-      body: JSON.stringify(st)
-    }).catch(() => {});
+    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
+      let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
+      allRooms[roomCode] = st;
+      fetch(JB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY }, body: JSON.stringify({ rooms: allRooms }) }).catch(()=>{});
+    }).catch(()=>{});
   };
 
   setInterval(() => {
-    if (!activeBinId) return;
-    fetch(JB_API + '/' + activeBinId + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r => r.json()).then(res => {
-      if (res.record) {
-        cachedState = res.record;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(res.record));
+    fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
+      const allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
+      if (allRooms[roomCode]) {
+        cachedState = allRooms[roomCode];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allRooms[roomCode]));
         renderUI();
       }
-    }).catch(() => {});
+    }).catch(()=>{});
   }, 2500);
 </script>
 </body>
