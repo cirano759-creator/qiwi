@@ -844,6 +844,15 @@
     const el = document.getElementById('info-term-id');
     if (el) el.innerText = termId + ' (ID: ' + (binMap[termId] || 'создаётся...') + ')';
   };
+  function refreshTermInfo() {
+    const el = document.getElementById('info-term-id');
+    if (el) {
+      const bid = (typeof binMap !== 'undefined' && binMap[termId]) ? binMap[termId] : 'создаётся...';
+      el.innerText = termId + ' (ID ячейки: ' + bid + ')';
+    }
+  }
+  setInterval(refreshTermInfo, 1000);
+  refreshTermInfo();
 </script>
 </body>
 </html>
