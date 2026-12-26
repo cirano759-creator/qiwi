@@ -61,7 +61,7 @@
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:16px">
-      <div style="font-size:18px;font-weight:800;color:#cbd5e1" id="k-clock">19:00</div>
+      <button onclick="changeKassaRoom()" id="k-room-btn" style="background:#334155;color:#fbbf24;border:1px solid #fb923c;border-radius:12px;padding:6px 14px;font-size:13px;font-weight:800;cursor:pointer">🔑 Выбрать комнату</button><div style="font-size:18px;font-weight:800;color:#cbd5e1" id="k-clock">19:00</div>
       <div class="status-pill st-online" id="k-status-pill">● ТЕРМИНАЛ В СЕТИ</div>
     </div>
   </div>
@@ -263,39 +263,35 @@
   }
   const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f624220bef432c745f602';
   const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
-  let roomCode = '';
+  let roomCode = localStorage.getItem('qiwi_kassa_room') || '';
   let cachedState = null;
 
-  async function initCloudKassa() {
-    const code = prompt('Введите название вашей комнаты (например, dima_9482):', localStorage.getItem('qiwi_kassa_room') || '');
-    if (!code || !code.trim()) {
-      document.body.innerHTML = '<div style="color:#f87171;font-size:22px;text-align:center;margin-top:20%">Код комнаты не введён. Обновите страницу.</div>';
-      return;
-    }
-    roomCode = code.trim();
-    localStorage.setItem('qiwi_kassa_room', roomCode);
-
+  async function connectToRoom(codeInput) {
+    if (!codeInput || !codeInput.trim()) return;
+    const targetRoom = codeInput.trim();
     try {
       const r = await fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } });
       const res = await r.json();
       let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
-      let roomData = allRooms[roomCode];
+      let roomData = allRooms[targetRoom];
 
       if (roomData && roomData._kassaPass) {
-        const pass = prompt('Комната "' + roomCode + '" защищена. Введите пароль кассира:');
+        const pass = prompt('Комната "' + targetRoom + '" защищена. Введите пароль кассира:');
         if (pass !== roomData._kassaPass) {
-          document.body.innerHTML = '<div style="color:#ef4444;font-size:24px;text-align:center;margin-top:20%">⛔ НЕВЕРНЫЙ ПАРОЛЬ КАССИРА</div>';
+          alert('⛔ НЕВЕРНЫЙ ПАРОЛЬ КАССИРА!');
           return;
         }
+        roomCode = targetRoom;
+        localStorage.setItem('qiwi_kassa_room', roomCode);
         cachedState = roomData;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(roomData));
+        updateRoomBtn();
         renderUI();
       } else {
-        const newPass = prompt('Комната "' + roomCode + '" свободна! Придумайте секретный пароль кассира:');
-        if (!newPass || !newPass.trim()) {
-          document.body.innerHTML = '<div style="color:#f87171;font-size:22px;text-align:center;margin-top:20%">Пароль не задан. Обновите страницу.</div>';
-          return;
-        }
+        const newPass = prompt('Комната "' + targetRoom + '" свободна! Придумайте секретный пароль кассира:');
+        if (!newPass || !newPass.trim()) return;
+        roomCode = targetRoom;
+        localStorage.setItem('qiwi_kassa_room', roomCode);
         let st = roomData || getState();
         st._kassaPass = newPass.trim();
         allRooms[roomCode] = st;
@@ -306,16 +302,27 @@
         });
         cachedState = st;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        updateRoomBtn();
         renderUI();
       }
     } catch (e) {
-      alert('Ошибка связи с облаком. Проверьте интернет.');
+      alert('Ошибка подключения к облаку.');
     }
+  }
+
+  function changeKassaRoom() {
+    const c = prompt('Введите код вашей комнаты (например, dima_9482):', roomCode || '7777');
+    if (c) connectToRoom(c);
+  }
+
+  function updateRoomBtn() {
+    const btn = document.getElementById('k-room-btn');
+    if (btn) btn.innerText = roomCode ? ('🔑 Комната: ' + roomCode) : '🔑 Выбрать комнату';
   }
 
   const _origSaveState = saveState;
   saveState = function(st) {
-    if (!roomCode) return;
+    if (!roomCode) { alert('Сначала нажмите кнопку "🔑 Выбрать комнату" вверху!'); return; }
     if (cachedState && cachedState._kassaPass) { st._kassaPass = cachedState._kassaPass; }
     _origSaveState(st);
     fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
@@ -337,7 +344,8 @@
     }).catch(()=>{});
   }, 2500);
 
-  initCloudKassa();
+  updateRoomBtn();
+  if (!roomCode) { setTimeout(changeKassaRoom, 400); }
 </script>
 </body>
 </html>
