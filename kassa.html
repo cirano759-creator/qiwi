@@ -61,7 +61,7 @@
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:16px">
-      <button onclick="changeKassaRoom()" id="k-room-btn" style="background:#334155;color:#fbbf24;border:1px solid #fb923c;border-radius:12px;padding:6px 14px;font-size:13px;font-weight:800;cursor:pointer">🔑 Выбрать комнату</button><div style="font-size:18px;font-weight:800;color:#cbd5e1" id="k-clock">19:00</div>
+      <div style="font-size:18px;font-weight:800;color:#cbd5e1" id="k-clock">19:00</div>
       <div class="status-pill st-online" id="k-status-pill">● ТЕРМИНАЛ В СЕТИ</div>
     </div>
   </div>
@@ -373,3 +373,4 @@
   }
 }
 </style>
+<button onclick="changeKassaRoom()" id="k-room-btn" style="position:fixed;top:16px;right:290px;z-index:99999;background:#334155;color:#fbbf24;border:2px solid #fb923c;border-radius:12px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)">🔑 Выбрать комнату</button>
