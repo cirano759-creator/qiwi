@@ -263,11 +263,60 @@
   }
   const JB_URL = 'https://api.jsonbin.io/v3/b/6b2f624220bef432c745f602';
   const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
-  let roomCode = localStorage.getItem('qiwi_kassa_room') || prompt('Введите код связи с вашим терминалом (например, 7777):', '7777') || '7777';
-  localStorage.setItem('qiwi_kassa_room', roomCode);
+  let roomCode = '';
+  let cachedState = null;
+
+  async function initCloudKassa() {
+    const code = prompt('Введите название вашей комнаты (например, dima_9482):', localStorage.getItem('qiwi_kassa_room') || '');
+    if (!code || !code.trim()) {
+      document.body.innerHTML = '<div style="color:#f87171;font-size:22px;text-align:center;margin-top:20%">Код комнаты не введён. Обновите страницу.</div>';
+      return;
+    }
+    roomCode = code.trim();
+    localStorage.setItem('qiwi_kassa_room', roomCode);
+
+    try {
+      const r = await fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } });
+      const res = await r.json();
+      let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
+      let roomData = allRooms[roomCode];
+
+      if (roomData && roomData._kassaPass) {
+        const pass = prompt('Комната "' + roomCode + '" защищена. Введите пароль кассира:');
+        if (pass !== roomData._kassaPass) {
+          document.body.innerHTML = '<div style="color:#ef4444;font-size:24px;text-align:center;margin-top:20%">⛔ НЕВЕРНЫЙ ПАРОЛЬ КАССИРА</div>';
+          return;
+        }
+        cachedState = roomData;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(roomData));
+        renderUI();
+      } else {
+        const newPass = prompt('Комната "' + roomCode + '" свободна! Придумайте секретный пароль кассира:');
+        if (!newPass || !newPass.trim()) {
+          document.body.innerHTML = '<div style="color:#f87171;font-size:22px;text-align:center;margin-top:20%">Пароль не задан. Обновите страницу.</div>';
+          return;
+        }
+        let st = roomData || getState();
+        st._kassaPass = newPass.trim();
+        allRooms[roomCode] = st;
+        await fetch(JB_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': JB_KEY },
+          body: JSON.stringify({ rooms: allRooms })
+        });
+        cachedState = st;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        renderUI();
+      }
+    } catch (e) {
+      alert('Ошибка связи с облаком. Проверьте интернет.');
+    }
+  }
 
   const _origSaveState = saveState;
   saveState = function(st) {
+    if (!roomCode) return;
+    if (cachedState && cachedState._kassaPass) { st._kassaPass = cachedState._kassaPass; }
     _origSaveState(st);
     fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
       let allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
@@ -277,6 +326,7 @@
   };
 
   setInterval(() => {
+    if (!roomCode) return;
     fetch(JB_URL + '/latest', { headers: { 'X-Master-Key': JB_KEY } }).then(r=>r.json()).then(res=>{
       const allRooms = (res.record && res.record.rooms) ? res.record.rooms : {};
       if (allRooms[roomCode]) {
@@ -286,6 +336,8 @@
       }
     }).catch(()=>{});
   }, 2500);
+
+  initCloudKassa();
 </script>
 </body>
 </html>
