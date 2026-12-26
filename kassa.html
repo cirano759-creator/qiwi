@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>QIWI КАССА И ОБСЛУЖИВАНИЕ ТЕРМИНАЛА №' + termId + '</title>
+<title>QIWI КАССА И ОБСЛУЖИВАНИЕ ТЕРМИНАЛА №9482011</title>
 <style>
   *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif;user-select:none}
   html,body{margin:0;padding:0;width:100%;height:100%;background:#0f172a;color:#f8fafc;overflow:hidden}
@@ -57,7 +57,7 @@
       <div class="q-dot"></div>
       <div>
         <div style="font-size:18px;font-weight:900">QIWI КАССА И ОБСЛУЖИВАНИЕ</div>
-        <div style="font-size:12px;color:#94a3b8">Пульт оператора • Терминал № ' + termId + '</div>
+        <div style="font-size:12px;color:#94a3b8">Пульт оператора • Терминал № 9482011</div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:16px">
@@ -109,11 +109,22 @@
   </div>
 </div>
 <script>
-    const JB_API = 'https://api.jsonbin.io/v3/b';
+  const STORAGE_KEY = 'qiwi_pos_v2011_full';
+
+  function getState() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      tx: 0, total: 0, cashBox: 0, broken: false,
+      walletPhone: '9005553535', walletOwner: 'Владелец QIWI',
+      walletDob: '01.01.2000', walletBal: 500,
+      hist: [{ t: 'Пополнение с карты', v: '+500 ₽' }]
+    };
+  }
+
+      const JB_API = 'https://api.jsonbin.io/v3/b';
   const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
   const MY_MAIN_BIN = '6b2f5f7927a63f3294dabe39';
   const urlP = new URLSearchParams(window.location.search);
-  let termId = urlP.get('id') || prompt('Введите номер терминала (указан в кнопке i на экране терминала):', '' + termId + '') || '' + termId + '';
+  let termId = urlP.get('id') || prompt('Введите номер терминала (указан в кнопке i на экране терминала):', '9482011') || '9482011';
   const pinKey = 'qiwi_pin_' + termId;
   let savedPin = localStorage.getItem(pinKey);
   if (!savedPin) {
@@ -126,10 +137,9 @@
       throw new Error('Wrong PIN');
     }
   }
-  const STORAGE_KEY = 'qiwi_pos_' + termId;
   let binMap = JSON.parse(localStorage.getItem('qiwi_bin_map') || '{}');
-  if (!binMap['' + termId + ''] && MY_MAIN_BIN) { binMap['' + termId + ''] = MY_MAIN_BIN; }
-  let activeBinId = binMap[termId] || (termId === '' + termId + '' ? MY_MAIN_BIN : prompt('Вставьте ID облачной ячейки из кнопки (i) вашего терминала:'));
+  if (!binMap['9482011'] && MY_MAIN_BIN) { binMap['9482011'] = MY_MAIN_BIN; }
+  let activeBinId = binMap[termId] || (termId === '9482011' ? MY_MAIN_BIN : prompt('Вставьте ID ячейки из кнопки (i) вашего терминала:'));
   if (activeBinId) { binMap[termId] = activeBinId; localStorage.setItem('qiwi_bin_map', JSON.stringify(binMap)); }
 
   let cachedState = null;
@@ -257,7 +267,7 @@
   function printSingleReceipt(title, sum) {
     const area = document.getElementById('k-print-area');
     area.innerHTML = '<div style="text-align:center;font-weight:bold">VISA QIWI WALLET • КАССА</div>' +
-      '<div style="text-align:center">АВТОМАТ № ' + termId + '</div>----------------------------------<br>' +
+      '<div style="text-align:center">АВТОМАТ № 9482011</div>----------------------------------<br>' +
       'ДАТА: ' + new Date().toLocaleString() + '<br>' +
       'ОПЕРАЦИЯ: ' + title + '<br>' +
       'СУММА: ' + sum + '<br>' +
@@ -269,7 +279,7 @@
     const st = getState();
     const area = document.getElementById('k-print-area');
     area.innerHTML = '<div style="text-align:center;font-weight:bold">Z-ОТЧЁТ ПО СМЕНЕ (QIWI)</div>' +
-      '<div style="text-align:center">ТЕРМИНАЛ № ' + termId + '</div>----------------------------------<br>' +
+      '<div style="text-align:center">ТЕРМИНАЛ № 9482011</div>----------------------------------<br>' +
       'ДАТА ОТЧЁТА: ' + new Date().toLocaleString() + '<br>' +
       'ВСЕГО ОПЕРАЦИЙ: ' + st.tx + ' шт.<br>' +
       'НАЛИЧНЫХ В КАССЕТЕ: ' + st.cashBox + ' руб.<br>' +

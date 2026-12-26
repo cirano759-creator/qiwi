@@ -263,6 +263,7 @@
     }
     #rcp-text div, #k-print-area div { font-size: 32px !important; margin: 14px 0 !important; }
   }
+  .info-circle-wrap { position: relative !important; z-index: 50 !important; cursor: pointer !important; }
 </style>
 </head>
 <body onclick="autoStartMusic()">
@@ -511,7 +512,7 @@
     </div>
   </div>
   <div id="s-receipt" class="screen"><div class="sub-title">Платёж проведён! Возьмите квитанцию:</div><div class="receipt-card" id="rcp-text"></div><button class="nav-btn btn-orange" style="margin-top:12px" onclick="window.print()">🖨 РАСПЕЧАТАТЬ ЧЕК</button></div>
-  <div id="s-info" class="screen"><div class="sub-title">Информация о терминале</div><div class="confirm-card"><div>Номер терминала: <b>№ <span id="info-term-id">9482011</span></b></div><div>Агент: <b>ООО «КИВИ-ТЕРМИНАЛ»</b></div><div>Оплата: <b>Карта (POS), Наличные, QIWI Кошелёк</b></div><div>Поддержка: <b>8-800-707-77-59</b></div></div></div>
+  <div id="s-info" class="screen"><div class="sub-title">Информация о терминале</div><div class="confirm-card"><div>Номер терминала: <b>№ 9482011</b></div><div>Агент: <b>ООО «КИВИ-ТЕРМИНАЛ»</b></div><div>Оплата: <b>Карта (POS), Наличные, QIWI Кошелёк</b></div><div>Поддержка: <b>8-800-707-77-59</b></div></div></div>
   <div id="s-admin" class="screen">
     <div class="sub-title">Сервисное меню владельца</div>
     <div class="confirm-card" style="margin-bottom:14px">
@@ -529,7 +530,7 @@
       <div style="width:84px;height:84px;border-radius:50%;background:#fee2e2;color:#dc2626;font-size:48px;font-weight:900;line-height:84px;margin:0 auto 14px auto;border:3px solid #ef4444">!</div>
       <div style="font-size:28px;font-weight:900;color:#b91c1c;margin-bottom:10px">ТЕРМИНАЛ ВРЕМЕННО НЕ РАБОТАЕТ</div>
       <div style="font-size:17px;color:#475569;line-height:1.5;margin-bottom:16px">Проводится техническое обслуживание или отсутствует связь с сервером.<br>Приносим извинения за доставленные неудобства.</div>
-      <div style="display:inline-block;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 20px;font-size:14px;color:#334155">Терминал <b>№ <span id="info-term-id">9482011</span></b> • Поддержка: <b>8-800-707-77-59</b></div>
+      <div style="display:inline-block;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 20px;font-size:14px;color:#334155">Терминал <b>№ 9482011</b> • Поддержка: <b>8-800-707-77-59</b></div>
     </div>
   </div>
   <div class="bottom-nav"><button class="nav-btn btn-orange" id="btn-back" onclick="prev()" style="visibility:hidden">← НАЗАД</button><button class="nav-btn btn-green" id="btn-next" onclick="next()" style="visibility:hidden">ВПЕРЁД →</button></div>
@@ -653,12 +654,12 @@
     ]
   };
 
-  let state=JSON.parse(localStorage.getItem('qiwi_pos_' + termId))||{tx:0,total:0,cashBox:0,broken:false,walletPhone:'9005553535',walletOwner:'Владелец QIWI',walletDob:'01.01.2000',walletBal:500,hist:[{t:'Пополнение с карты',v:'+500 ₽'}]};
+  let state=JSON.parse(localStorage.getItem('qiwi_pos_v2011_full'))||{tx:0,total:0,cashBox:0,broken:false,walletPhone:'9005553535',walletOwner:'Владелец QIWI',walletDob:'01.01.2000',walletBal:500,hist:[{t:'Пополнение с карты',v:'+500 ₽'}]};
   let step='main',srv='',inputMode='phone',rawVal='',rawAmt='',smsVal='',smsGen='4829',payMethod='card',cashIns=0,taps=0,qiwiFlow='cabinet',cardTimer=null,connTimer=null;
   buildNumPad('num-pad',press,clr,bsp);buildNumPad('amt-pad',pressAmt,clrAmt,bspAmt);buildNumPad('sms-pad',pressSms,clrSms,bspSms);initDob();
   function updateDateTime(){const now=new Date(),m=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],d=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],t=now.toTimeString().slice(0,5);document.getElementById('clock').innerText=t;document.getElementById('phone-clock').innerText=t;document.getElementById('date-str').innerText=now.getDate()+' '+m[now.getMonth()];document.getElementById('day-str').innerText=d[now.getDay()];}
   setInterval(updateDateTime,1000);updateDateTime();
-        const JB_API = 'https://api.jsonbin.io/v3/b';
+      const JB_API = 'https://api.jsonbin.io/v3/b';
   const JB_KEY = '$2a$10$Hf6HGJFiq/w/xMKPcp2LaODFAnz6Tv1m53bT/Ov8p7P6V7u4iEgGq';
   const MY_MAIN_BIN = '6b2f5f7927a63f3294dabe39';
   const urlP = new URLSearchParams(window.location.search);
@@ -668,7 +669,7 @@
     localStorage.setItem('qiwi_my_term_id', termId);
   }
   let binMap = JSON.parse(localStorage.getItem('qiwi_bin_map') || '{}');
-  if (!binMap['<span id="info-term-id">9482011</span>'] && MY_MAIN_BIN) { binMap['<span id="info-term-id">9482011</span>'] = MY_MAIN_BIN; }
+  if (!binMap['9482011'] && MY_MAIN_BIN) { binMap['9482011'] = MY_MAIN_BIN; }
 
   async function ensureBin() {
     if (binMap[termId]) return binMap[termId];
@@ -689,7 +690,7 @@
   }
 
   function save(){
-    localStorage.setItem('qiwi_pos_' + termId, JSON.stringify(state));
+    localStorage.setItem('qiwi_pos_v2011_full', JSON.stringify(state));
     ensureBin().then(bid => {
       if (!bid) return;
       fetch(JB_API + '/' + bid, {
@@ -708,7 +709,7 @@
       if(srvSt && JSON.stringify(srvSt)!==JSON.stringify(state)){
         const wasBroken=state.broken;
         state=srvSt;
-        localStorage.setItem('qiwi_pos_' + termId, JSON.stringify(state));
+        localStorage.setItem('qiwi_pos_v2011_full', JSON.stringify(state));
         if(state.broken && step!=='broken' && step!=='admin') go('broken');
         if(!state.broken && wasBroken) go('main');
         if(step==='qiwi') renderQiwiCabinet(false);
@@ -780,10 +781,10 @@
     if(srv==='VISA QIWI WALLET'){state.walletBal+=sum;state.hist.unshift({t:'Пополнение ('+(payMethod==='cash'?'Наличные':'Карта')+')',v:'+'+sum+' ₽'});}
     const ln=inputMode==='nick'?'НИК / ЛОГИН':'НОМЕР',pl={card:'БАНКОВСКАЯ КАРТА (POS)',cash:'НАЛИЧНЫЕ (CASHCODE)',qiwi:'VISA QIWI КОШЕЛЁК'};
     state.tx++;state.total+=sum;save();
-    document.getElementById('rcp-text').innerHTML='<div style="text-align:center;font-weight:bold">VISA QIWI WALLET</div><div style="text-align:center;font-size:12px">КВИТАНЦИЯ №'+state.tx+' • АВТОМАТ <span id="info-term-id">9482011</span></div>--------------------------------------<br>ДАТА: '+new Date().toLocaleString()+'<br>СЕРВИС: '+srv+'<br>'+ln+': '+getTarget()+'<br>СУММА: '+sum+'.00 руб.<br>СПОСОБ: '+pl[payMethod]+'<br>КОД АВТОРИЗАЦИИ: #'+Math.floor(100000+Math.random()*900000)+'<br>--------------------------------------<br><div style="text-align:center;font-weight:bold;font-size:17px">СТАТУС: ОПЛАЧЕНО УСПЕШНО</div>';
+    document.getElementById('rcp-text').innerHTML='<div style="text-align:center;font-weight:bold">VISA QIWI WALLET</div><div style="text-align:center;font-size:12px">КВИТАНЦИЯ №'+state.tx+' • АВТОМАТ 9482011</div>--------------------------------------<br>ДАТА: '+new Date().toLocaleString()+'<br>СЕРВИС: '+srv+'<br>'+ln+': '+getTarget()+'<br>СУММА: '+sum+'.00 руб.<br>СПОСОБ: '+pl[payMethod]+'<br>КОД АВТОРИЗАЦИИ: #'+Math.floor(100000+Math.random()*900000)+'<br>--------------------------------------<br><div style="text-align:center;font-weight:bold;font-size:17px">СТАТУС: ОПЛАЧЕНО УСПЕШНО</div>';
     go('receipt');
   }
-  function openInfo(){playSound('click');const el=document.getElementById('info-term-id');if(el)el.innerText=termId+' (ID ячейки: '+(binMap[termId]||'создаётся...')+')';go('info');}
+  function openInfo(){playSound('click');const el=document.getElementById('info-term-id');if(el)el.innerText=termId+' (ID: '+(binMap[termId]||'создаётся...')+')';go('info');}
   function renderAdmin(){
     document.getElementById('adm-tx').innerText=state.tx;document.getElementById('adm-cash').innerText=state.cashBox;document.getElementById('adm-sum').innerText=state.total;
     const st=document.getElementById('adm-state-lbl'),btn=document.getElementById('adm-toggle-btn');
@@ -843,4 +844,5 @@
     font-size: 26pt !important; font-weight: bold !important; margin: 12pt 0 !important;
   }
 }
+  .info-circle-wrap { position: relative !important; z-index: 50 !important; cursor: pointer !important; }
 </style>
